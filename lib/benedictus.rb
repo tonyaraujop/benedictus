@@ -15,6 +15,9 @@ require_relative "benedictus/heuristics/external_sort"
 require_relative "benedictus/heuristics/nested_loop_blowup"
 require_relative "benedictus/heuristics/registry"
 require_relative "benedictus/renderers/tree_renderer"
+require_relative "benedictus/expression_evaluator"
+require_relative "benedictus/relation_resolver"
+require_relative "benedictus/rails_loader"
 require_relative "benedictus/cli"
 
 module Benedictus
