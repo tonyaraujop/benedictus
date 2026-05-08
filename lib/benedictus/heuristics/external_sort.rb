@@ -3,6 +3,10 @@
 module Benedictus
   module Heuristics
     class ExternalSort < Base
+      def initialize(**)
+        super()
+      end
+
       def apply(node)
         return [] unless node.node_type == "Sort"
         return [] unless node.sort_method.to_s.include?("external")

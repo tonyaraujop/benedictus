@@ -3,11 +3,20 @@
 module Benedictus
   module Heuristics
     class SeqScanOnLargeTable < Base
-      THRESHOLD = 10_000
+      DEFAULT_THRESHOLD = 10_000
+
+      def self.config_key
+        :seq_scan_threshold
+      end
+
+      def initialize(threshold: DEFAULT_THRESHOLD)
+        super()
+        @threshold = threshold
+      end
 
       def apply(node)
         return [] unless node.node_type == "Seq Scan"
-        return [] unless node.plan_rows && node.plan_rows > THRESHOLD
+        return [] unless node.plan_rows && node.plan_rows > @threshold
 
         relation = node.relation_name || "this table"
         rows     = node.plan_rows

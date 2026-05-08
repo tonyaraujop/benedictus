@@ -49,5 +49,34 @@ RSpec.describe Benedictus::Heuristics::Registry do
 
       expect(tree.root.warnings.map(&:code)).to eq([:always])
     end
+
+    describe "config: hash routes thresholds to matching heuristics" do
+      it "lowering :seq_scan_threshold makes a small-table Seq Scan fire" do
+        tree = Benedictus::Plan::Parser.parse(fixture_plan("seq_scan_simple"))
+        # plan_rows = 1500, default threshold 10_000 → no warning by default
+        expect(tree.root.warnings).to be_empty
+
+        described_class.new(config: { seq_scan_threshold: 100 }).annotate(tree)
+
+        expect(tree.root.warnings.map(&:code)).to include(:seq_scan_on_large_table)
+      end
+
+      it "lowering :per_row_cost_threshold catches normal scans" do
+        tree = Benedictus::Plan::Parser.parse(fixture_plan("seq_scan_simple"))
+
+        described_class.new(config: { per_row_cost_threshold: 0.001 }).annotate(tree)
+
+        expect(tree.root.warnings.map(&:code)).to include(:expensive_per_row_scan)
+      end
+
+      it "the new ExpensivePerRowScan heuristic fires on the scan_with_subplans fixture by default" do
+        tree = Benedictus::Plan::Parser.parse(fixture_plan("scan_with_subplans"))
+        described_class.new.annotate(tree)
+
+        seq_scan = tree.each_node.find { |n| n.node_type == "Seq Scan" }
+        expect(seq_scan.warnings.map(&:code)).to include(:expensive_per_row_scan)
+        expect(seq_scan.warnings.find { |w| w.code == :expensive_per_row_scan }.severity).to eq(:critical)
+      end
+    end
   end
 end

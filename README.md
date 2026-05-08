@@ -93,6 +93,10 @@ bundle exec bnd        "User.active" --analyze --sql
 | `--buffers`           | Include buffer usage info (requires `--analyze`)    | `false`     |
 | `--verbose`           | Verbose plan output                                 | `false`     |
 | `--no-color`          | Disable colored output                              | TTY-aware   |
+| `--seq-scan-threshold ROWS` | Min `plan_rows` to flag a Seq Scan            | `10_000`    |
+| `--drift-factor X`    | Min actual/plan ratio to flag row-estimate drift    | `10`        |
+| `--nested-loop-threshold LOOPS` | Min inner loops to flag Nested Loop blowup | `10_000`   |
+| `--per-row-cost-threshold COST` | Min `(total − startup) / rows` to flag a scan | `1.0`     |
 | `--version` / `-v`    | Print version                                       | —           |
 | `--help` / `-h`       | Show help                                           | —           |
 
@@ -109,16 +113,42 @@ emits a stderr warning and is otherwise ignored.
 
 ## Heuristics (v1)
 
-Inline warnings flag the most common issues:
+Inline warnings flag the most common issues. Every threshold is
+overridable via a CLI flag — see *Tuning thresholds* below.
 
-- **Seq Scan on a large table** — sequential scan with > 10,000
-  estimated rows (severity: critical).
-- **Row estimate drift** — actual vs. plan rows differ by > 10x;
-  suggests `ANALYZE <table>` (severity: warning).
-- **External sort** — sort that spilled to disk; suggests `work_mem`
-  tuning or an index (severity: critical).
-- **Nested Loop blowup** — inner side of a Nested Loop ran > 10,000
-  iterations (severity: warning).
+| Heuristic | Default trigger | Severity | Override flag |
+|---|---|---|---|
+| Seq Scan on a large table | `plan_rows > 10_000` | Critical (red) | `--seq-scan-threshold` |
+| Row estimate drift | `actual / plan > 10x` (under `--analyze`) | Warning (yellow) | `--drift-factor` |
+| External sort | `Sort Method` includes `"external"` | Critical (red) | — |
+| Nested Loop blowup | inner-side `actual_loops > 10_000` (under `--analyze`) | Warning (yellow) | `--nested-loop-threshold` |
+| Expensive per-row scan | `(total_cost − startup_cost) / plan_rows > 1.0` | Critical when correlated subplans drive it; Warning otherwise | `--per-row-cost-threshold` |
+
+The "expensive per-row scan" heuristic catches the *most common
+hidden-cost pattern*: a small Seq Scan that looks fine on row counts
+but whose total cost is multiplied by correlated subplans running once
+per outer row, like:
+
+```
+└─ Seq Scan on stars (cost=0.00..49318.79  rows=519)
+   ⚠  Seq Scan on stars costs 95.03 per row over 519 rows (total 49318.79). Driven by SubPlan 1, SubPlan 2.
+      Correlated subplans run once per outer row. Consider rewriting as a JOIN, LATERAL, or window function.
+```
+
+### Tuning thresholds
+
+```sh
+# Lower the Seq Scan trigger for a small dev database
+bundle exec benedictus "User.active" --seq-scan-threshold=500
+
+# Be more aggressive about flagging row-estimate drift
+bundle exec benedictus "User.active" --analyze --drift-factor=3
+
+# Catch even mildly expensive per-row work
+bundle exec benedictus "User.active" --per-row-cost-threshold=0.5
+```
+
+Each flag accepts a number; the units match the trigger column above.
 
 ## Safety
 

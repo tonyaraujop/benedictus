@@ -36,6 +36,8 @@ module Benedictus
 
     private
 
+    HEURISTIC_OPTION_KEYS = %i[seq_scan_threshold drift_factor nested_loop_threshold per_row_cost_threshold].freeze
+
     def normalize_options(options)
       h = options.respond_to?(:to_h) ? options.to_h : Hash[options]
       h = h.transform_keys { |k| k.to_s.tr("-", "_").to_sym }
@@ -46,13 +48,19 @@ module Benedictus
         sql:      h.fetch(:sql,      false),
         format:   h.fetch(:format,   "tree"),
         no_color: h.fetch(:no_color, false)
-      }
+      }.merge(HEURISTIC_OPTION_KEYS.each_with_object({}) { |k, acc| acc[k] = h[k] if h.key?(k) })
+    end
+
+    def heuristics_config
+      HEURISTIC_OPTION_KEYS.each_with_object({}) do |key, acc|
+        acc[key] = @options[key] unless @options[key].nil?
+      end
     end
 
     def render_tree(relation, sql)
       plan_data = run_plan(relation, format: "JSON")
       tree = Benedictus::Plan::Parser.parse(plan_data)
-      Benedictus::Heuristics::Registry.annotate(tree)
+      Benedictus::Heuristics::Registry.annotate(tree, config: heuristics_config)
 
       Benedictus::Renderers::TreeRenderer.new(
         tree,

@@ -3,13 +3,22 @@
 module Benedictus
   module Heuristics
     class NestedLoopBlowup < Base
-      THRESHOLD = 10_000
+      DEFAULT_THRESHOLD = 10_000
+
+      def self.config_key
+        :nested_loop_threshold
+      end
+
+      def initialize(threshold: DEFAULT_THRESHOLD)
+        super()
+        @threshold = threshold
+      end
 
       def apply(node)
         return [] unless node.node_type == "Nested Loop"
 
         inner = node.children.find { |c| c.parent_relationship == "Inner" } || node.children.last
-        return [] unless inner&.actual_loops && inner.actual_loops > THRESHOLD
+        return [] unless inner&.actual_loops && inner.actual_loops > @threshold
 
         [
           warning(

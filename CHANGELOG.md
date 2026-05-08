@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Fifth heuristic: `ExpensivePerRowScan`** — flags scan nodes whose
+  per-row cost (`(total_cost − startup_cost) / plan_rows`) exceeds
+  `1.0`, the most common indicator that correlated subplans (or
+  expensive filter functions) are multiplying the work the scan does
+  for every outer row. Severity is `:critical` (red) when the scan has
+  subplan children, `:warning` (yellow) otherwise. Catches the
+  "small Seq Scan with huge total cost" pattern that the row-count
+  heuristic alone can't see.
+- **Configurable heuristic thresholds via CLI flags**:
+  - `--seq-scan-threshold ROWS` (default `10_000`)
+  - `--drift-factor X` (default `10`)
+  - `--nested-loop-threshold LOOPS` (default `10_000`)
+  - `--per-row-cost-threshold COST` (default `1.0`)
+
+  Heuristic constructors now accept a `threshold:` kwarg, and
+  `Heuristics::Registry.new(config:)` routes named thresholds to the
+  matching heuristic via each class's `.config_key`. Existing defaults
+  unchanged.
+
 ## [0.1.0] - 2026-05-08
 
 ### Added — initial release

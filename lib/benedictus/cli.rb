@@ -49,6 +49,14 @@ module Benedictus
                         desc: "Enable verbose plan output"
     option :"no-color", type: :boolean, default: false,
                         desc: "Disable colored output"
+    option :"seq-scan-threshold",     type: :numeric, banner: "ROWS",
+                                      desc: "Min plan_rows for a Seq Scan to be flagged (default: 10000)"
+    option :"drift-factor",           type: :numeric, banner: "X",
+                                      desc: "Min actual/plan ratio to flag row-estimate drift (default: 10)"
+    option :"nested-loop-threshold",  type: :numeric, banner: "LOOPS",
+                                      desc: "Min inner loops to flag a Nested Loop blowup (default: 10000)"
+    option :"per-row-cost-threshold", type: :numeric, banner: "COST",
+                                      desc: "Min per-row cost to flag an expensive scan (default: 1.0)"
     def explain(expression)
       Benedictus::Runner.new(expression: expression, options: options).call
     rescue Benedictus::Error => e

@@ -3,7 +3,16 @@
 module Benedictus
   module Heuristics
     class RowEstimateDrift < Base
-      DRIFT_FACTOR = 10
+      DEFAULT_FACTOR = 10
+
+      def self.config_key
+        :drift_factor
+      end
+
+      def initialize(threshold: DEFAULT_FACTOR)
+        super()
+        @factor = threshold
+      end
 
       def apply(node)
         return [] unless node.actual_rows && node.plan_rows
@@ -13,7 +22,7 @@ module Benedictus
         plan   = [node.plan_rows, 1].max
         ratio  = [actual.to_f / plan, plan.to_f / [actual, 1].max].max
 
-        return [] if ratio < DRIFT_FACTOR
+        return [] if ratio < @factor
 
         relation = node.relation_name
         suggestion = relation ? "Run `ANALYZE #{relation}` to refresh planner statistics." : nil
