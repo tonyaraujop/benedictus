@@ -1,0 +1,5 @@
+Query: Demo.expression
+Total cost: 155.00    Planning: 0.12 ms    Rows: 1,500
+
+└─ Seq Scan on users (cost=0.00..155.00  rows=1,500)
+   Filter: (active = true)

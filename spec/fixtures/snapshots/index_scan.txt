@@ -1,0 +1,5 @@
+Query: Demo.expression
+Total cost: 234.10    Execution time: 19.22 ms    Planning: 0.14 ms    Rows: 1,500
+
+└─ Index Scan using index_users_on_active on users (cost=0.42..234.10  actual=18.51 ms  rows=1,500)
+   Index Cond: (active = true)

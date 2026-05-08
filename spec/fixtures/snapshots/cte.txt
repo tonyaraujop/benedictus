@@ -1,0 +1,6 @@
+Query: Demo.expression
+Total cost: 220.00    Execution time: 14.52 ms    Planning: 0.22 ms    Rows: 1,000
+
+└─ CTE Scan (cost=200.00..220.00  actual=14.18 ms  rows=1,000)
+   └─ Seq Scan on orders (cost=0.00..200.00  actual=11.98 ms  rows=1,000)
+      Filter: (created_at > '2025-04-01'::date)

@@ -1,0 +1,9 @@
+Query: Demo.expression
+Total cost: 1834.21    Execution time: 412.9 ms    Planning: 1.30 ms    Rows: 1,204
+
+└─ Hash Join (cost=234.10..1834.21  actual=412.3 ms  rows=1,204)
+   Hash Cond: (orders.user_id = users.id)
+   ├─ Seq Scan on orders (cost=0.00..1500.00  actual=389.2 ms  rows=120,000)
+   └─ Hash (cost=234.10..234.10  actual=18.70 ms  rows=1,500)
+      └─ Index Scan using index_users_on_active on users (cost=0.42..234.10  actual=18.50 ms  rows=1,500)
+         Index Cond: (active = true)

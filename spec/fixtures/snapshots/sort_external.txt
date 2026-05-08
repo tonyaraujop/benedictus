@@ -1,0 +1,7 @@
+Query: Demo.expression
+Total cost: 8923.45    Execution time: 2230.1 ms    Planning: 0.31 ms    Rows: 200,000
+
+└─ Sort (cost=8423.45..8923.45  actual=2210.8 ms  rows=200,000)
+   Sort Key: created_at DESC
+   Sort Method: external merge (Disk: 22120 kB)
+   └─ Seq Scan on events (cost=0.00..4500.00  actual=312.4 ms  rows=200,000)

@@ -1,0 +1,7 @@
+Query: Demo.expression
+Total cost: 9876.42    Execution time: 4322.1 ms    Planning: 0.20 ms    Rows: 50,000
+
+└─ Nested Loop (cost=0.84..9876.42  actual=4321.0 ms  rows=50,000)
+   ├─ Seq Scan on orders (cost=0.00..1500.00  actual=152.3 ms  rows=50,000)
+   └─ Index Scan using users_pkey on users (cost=0.42..0.16  actual=0.08 ms  rows=1  loops=50,000)
+      Index Cond: (id = orders.user_id)

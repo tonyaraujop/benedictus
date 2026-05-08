@@ -1,0 +1,5 @@
+Query: Demo.expression
+Total cost: 1500.00    Execution time: 410.5 ms    Planning: 0.89 ms    Rows: 120,000
+
+└─ Seq Scan on orders (cost=0.00..1500.00  actual=389.2 ms  rows=120,000)
+   Filter: (created_at > '2025-01-01'::date)

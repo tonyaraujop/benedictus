@@ -1,0 +1,7 @@
+Query: Demo.expression
+Total cost: 89.20    Execution time: 1.51 ms    Planning: 0.12 ms    Rows: 320
+
+└─ Bitmap Heap Scan on users (cost=12.42..89.20  actual=1.42 ms  rows=320)
+   Recheck Cond: ((email)::text = 'foo@example.com'::text)
+   └─ Bitmap Index Scan using index_users_on_email (cost=0.00..12.34  actual=0.08 ms  rows=320)
+      Index Cond: ((email)::text = 'foo@example.com'::text)

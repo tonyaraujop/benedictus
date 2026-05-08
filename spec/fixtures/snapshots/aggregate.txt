@@ -1,0 +1,5 @@
+Query: Demo.expression
+Total cost: 1500.01    Execution time: 312.5 ms    Planning: 0.11 ms    Rows: 1
+
+└─ Aggregate (cost=1500.00..1500.01  actual=312.5 ms  rows=1)
+   └─ Seq Scan on events (cost=0.00..1250.00  actual=280.4 ms  rows=100,000)
