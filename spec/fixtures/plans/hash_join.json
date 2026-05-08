@@ -1,0 +1,82 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Hash Join",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Join Type": "Inner",
+      "Startup Cost": 234.10,
+      "Total Cost": 1834.21,
+      "Plan Rows": 1204,
+      "Plan Width": 188,
+      "Actual Startup Time": 25.314,
+      "Actual Total Time": 412.301,
+      "Actual Rows": 1204,
+      "Actual Loops": 1,
+      "Hash Cond": "(orders.user_id = users.id)",
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "orders",
+          "Schema": "public",
+          "Alias": "orders",
+          "Startup Cost": 0.00,
+          "Total Cost": 1500.00,
+          "Plan Rows": 12000,
+          "Plan Width": 124,
+          "Actual Startup Time": 0.018,
+          "Actual Total Time": 389.245,
+          "Actual Rows": 120000,
+          "Actual Loops": 1
+        },
+        {
+          "Node Type": "Hash",
+          "Parent Relationship": "Inner",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 234.10,
+          "Total Cost": 234.10,
+          "Plan Rows": 1500,
+          "Plan Width": 64,
+          "Actual Startup Time": 18.700,
+          "Actual Total Time": 18.700,
+          "Actual Rows": 1500,
+          "Actual Loops": 1,
+          "Hash Buckets": 2048,
+          "Original Hash Buckets": 2048,
+          "Hash Batches": 1,
+          "Original Hash Batches": 1,
+          "Peak Memory Usage": 192,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "index_users_on_active",
+              "Relation Name": "users",
+              "Schema": "public",
+              "Alias": "users",
+              "Startup Cost": 0.42,
+              "Total Cost": 234.10,
+              "Plan Rows": 1500,
+              "Plan Width": 64,
+              "Actual Startup Time": 0.025,
+              "Actual Total Time": 18.500,
+              "Actual Rows": 1500,
+              "Actual Loops": 1,
+              "Index Cond": "(active = true)"
+            }
+          ]
+        }
+      ]
+    },
+    "Planning Time": 1.304,
+    "Execution Time": 412.918,
+    "Triggers": []
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Sort",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 8423.45,
+      "Total Cost": 8923.45,
+      "Plan Rows": 200000,
+      "Plan Width": 100,
+      "Actual Startup Time": 1820.345,
+      "Actual Total Time": 2210.789,
+      "Actual Rows": 200000,
+      "Actual Loops": 1,
+      "Sort Key": ["created_at DESC"],
+      "Sort Method": "external merge",
+      "Sort Space Used": 22120,
+      "Sort Space Type": "Disk",
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "events",
+          "Schema": "public",
+          "Alias": "events",
+          "Startup Cost": 0.00,
+          "Total Cost": 4500.00,
+          "Plan Rows": 200000,
+          "Plan Width": 100,
+          "Actual Startup Time": 0.022,
+          "Actual Total Time": 312.450,
+          "Actual Rows": 200000,
+          "Actual Loops": 1
+        }
+      ]
+    },
+    "Planning Time": 0.310,
+    "Execution Time": 2230.123,
+    "Triggers": []
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Bitmap Heap Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "users",
+      "Schema": "public",
+      "Alias": "users",
+      "Startup Cost": 12.42,
+      "Total Cost": 89.20,
+      "Plan Rows": 320,
+      "Plan Width": 64,
+      "Actual Startup Time": 0.180,
+      "Actual Total Time": 1.420,
+      "Actual Rows": 320,
+      "Actual Loops": 1,
+      "Recheck Cond": "((email)::text = 'foo@example.com'::text)",
+      "Heap Blocks": "exact=12",
+      "Plans": [
+        {
+          "Node Type": "Bitmap Index Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Index Name": "index_users_on_email",
+          "Startup Cost": 0.00,
+          "Total Cost": 12.34,
+          "Plan Rows": 320,
+          "Plan Width": 0,
+          "Actual Startup Time": 0.082,
+          "Actual Total Time": 0.082,
+          "Actual Rows": 320,
+          "Actual Loops": 1,
+          "Index Cond": "((email)::text = 'foo@example.com'::text)"
+        }
+      ]
+    },
+    "Planning Time": 0.124,
+    "Execution Time": 1.512,
+    "Triggers": []
+  }
+]

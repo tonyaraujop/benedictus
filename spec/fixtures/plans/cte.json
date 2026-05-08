@@ -1,0 +1,43 @@
+[
+  {
+    "Plan": {
+      "Node Type": "CTE Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "CTE Name": "recent_orders",
+      "Alias": "recent_orders",
+      "Startup Cost": 200.00,
+      "Total Cost": 220.00,
+      "Plan Rows": 1000,
+      "Plan Width": 88,
+      "Actual Startup Time": 12.420,
+      "Actual Total Time": 14.180,
+      "Actual Rows": 1000,
+      "Actual Loops": 1,
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "InitPlan",
+          "Subplan Name": "CTE recent_orders",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "orders",
+          "Schema": "public",
+          "Alias": "orders",
+          "Startup Cost": 0.00,
+          "Total Cost": 200.00,
+          "Plan Rows": 1000,
+          "Plan Width": 88,
+          "Actual Startup Time": 0.020,
+          "Actual Total Time": 11.980,
+          "Actual Rows": 1000,
+          "Actual Loops": 1,
+          "Filter": "(created_at > '2025-04-01'::date)"
+        }
+      ]
+    },
+    "Planning Time": 0.215,
+    "Execution Time": 14.520,
+    "Triggers": []
+  }
+]

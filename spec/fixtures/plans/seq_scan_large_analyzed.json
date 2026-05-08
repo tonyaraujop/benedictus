@@ -1,0 +1,25 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Seq Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "orders",
+      "Schema": "public",
+      "Alias": "orders",
+      "Startup Cost": 0.00,
+      "Total Cost": 1500.00,
+      "Plan Rows": 12000,
+      "Plan Width": 124,
+      "Actual Startup Time": 0.018,
+      "Actual Total Time": 389.245,
+      "Actual Rows": 120000,
+      "Actual Loops": 1,
+      "Filter": "(created_at > '2025-01-01'::date)",
+      "Rows Removed by Filter": 0
+    },
+    "Planning Time": 0.892,
+    "Execution Time": 410.512,
+    "Triggers": []
+  }
+]
