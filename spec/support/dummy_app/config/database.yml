@@ -1,0 +1,16 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: 5
+  host: <%= ENV.fetch("BENEDICTUS_PG_HOST", "127.0.0.1") %>
+  port: <%= ENV.fetch("BENEDICTUS_PG_PORT", 5432) %>
+  username: <%= ENV.fetch("BENEDICTUS_PG_USER", "postgres") %>
+  password: <%= ENV.fetch("BENEDICTUS_PG_PASSWORD", "postgres") %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_PG_DB", "benedictus_dummy_dev") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_PG_DB", "benedictus_dummy_test") %>

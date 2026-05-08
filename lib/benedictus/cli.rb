@@ -11,6 +11,18 @@ module Benedictus
       def exit_on_failure?
         true
       end
+
+      def start(given_args = ARGV, config = {})
+        args = Array(given_args)
+        if args.any? && !args.first.start_with?("-") && !command_name?(args.first)
+          args = ["explain", *args]
+        end
+        super(args, config)
+      end
+
+      def command_name?(name)
+        all_tasks.key?(name.to_s) || name == "help"
+      end
     end
 
     desc "explain EXPRESSION", "Render an EXPLAIN tree for a Ruby/Rails expression"
