@@ -7,7 +7,7 @@ RSpec.describe Benedictus::Runner do
 
   let(:fake_klass) do
     plan = json_plan
-    klass = Class.new do
+    klass = Class.new(ActiveRecord::Base) do
       conn = Class.new do
         define_method(:exec_query) do |_sql|
           Struct.new(:rows).new([[plan]])
@@ -35,10 +35,13 @@ RSpec.describe Benedictus::Runner do
   let(:expression) { "FakeExpression" }
   let(:output)     { StringIO.new }
 
+  let(:error_io) { StringIO.new }
+
   before do
+    stub_const("ActiveRecord::Base", Class.new)
+    stub_const("ActiveRecord::Rollback", Class.new(StandardError))
     relation = fake_relation
     stub_const("ActiveRecord::Relation", relation.class)
-    stub_const("ActiveRecord::Rollback", Class.new(StandardError))
     stub_const("FakeExpression", relation)
   end
 
@@ -47,6 +50,7 @@ RSpec.describe Benedictus::Runner do
       expression: expression,
       options: opts,
       output: output,
+      error: error_io,
       skip_rails_load: true
     )
   end
@@ -98,6 +102,29 @@ RSpec.describe Benedictus::Runner do
       runner({ "no-color" => true, "analyze" => false }).call
 
       expect(output.string).not_to match(/\e\[/)
+    end
+  end
+
+  describe "--buffers without --analyze" do
+    it "writes a warning to stderr (ERD §5.5)" do
+      runner(format: "tree", "no-color": true, buffers: true, analyze: false).call
+
+      expect(error_io.string).to include("--buffers is ignored without --analyze")
+    end
+
+    it "stays silent when --buffers is paired with --analyze" do
+      runner(format: "tree", "no-color": true, buffers: true, analyze: true).call
+
+      expect(error_io.string).to be_empty
+    end
+  end
+
+  describe "analyze footer wording" do
+    it "names the volatile-function caveat" do
+      runner(format: "tree", analyze: true, "no-color": true).call
+
+      expect(output.string).to include("Executed inside rolled-back transaction.")
+      expect(output.string).to match(/volatile.*setval|pg_advisory_lock|pg_notify|dblink/)
     end
   end
 end

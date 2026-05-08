@@ -113,5 +113,26 @@ RSpec.describe Benedictus::Renderers::TreeRenderer do
       expect(out).to include("Execution time: 410.5 ms")
       expect(out).to include("Planning: 0.89 ms")
     end
+
+    describe "format_rows (review fix)" do
+      let(:tree) { Benedictus::Plan::Parser.parse(fixture_plan("seq_scan_simple")) }
+      let(:renderer) { described_class.new(tree, color: false) }
+
+      it "preserves the sign for negative row counts" do
+        expect(renderer.send(:format_rows, -12_345)).to eq("-12,345")
+      end
+
+      it "truncates floats to integer rows" do
+        expect(renderer.send(:format_rows, 1500.5)).to eq("1,500")
+      end
+
+      it "renders zero" do
+        expect(renderer.send(:format_rows, 0)).to eq("0")
+      end
+
+      it "returns ? for nil" do
+        expect(renderer.send(:format_rows, nil)).to eq("?")
+      end
+    end
   end
 end

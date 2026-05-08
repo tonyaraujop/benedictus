@@ -14,14 +14,19 @@ module Benedictus
 
       def start(given_args = ARGV, config = {})
         args = Array(given_args)
-        if args.any? && !args.first.start_with?("-") && !command_name?(args.first)
-          args = ["explain", *args]
-        end
-        super(args, config)
+        return super if args.empty?
+        return super if dispatchable_directly?(args.first)
+
+        super(["explain", *args], config)
       end
 
-      def command_name?(name)
-        all_tasks.key?(name.to_s) || name == "help"
+      def dispatchable_directly?(arg)
+        return true if all_tasks.key?(arg.to_s)
+        return true if arg == "help"
+
+        # Match Thor-style flags: -x, --foo, --foo-bar.
+        # Does NOT match expressions starting with `-`, e.g. `-1.times`, `-User.count`.
+        arg.match?(/\A--?[a-zA-Z][\w-]*\z/)
       end
     end
 

@@ -12,7 +12,7 @@ bundle exec benedictus "User.active.with_recent_orders" --analyze
 
 ```
 Query: User.active.with_recent_orders
-Total cost: 1834.21    Execution time: 412.9 ms    Rows: 1,204
+Total cost: 1834.21    Execution time: 412.9 ms    Planning: 1.30 ms    Rows: 1,204
 
 └─ Hash Join (cost=234.10..1834.21  actual=412.3 ms  rows=1,204)
    Hash Cond: (orders.user_id = users.id)
@@ -25,7 +25,9 @@ Total cost: 1834.21    Execution time: 412.9 ms    Rows: 1,204
       └─ Index Scan using index_users_on_active on users (cost=0.42..234.10  actual=18.50 ms  rows=1,500)
          Index Cond: (active = true)
 
-Executed inside rolled-back transaction.
+Executed inside rolled-back transaction. Note: side effects of volatile
+Postgres functions (setval, pg_advisory_lock, pg_notify, dblink, …) are
+NOT reverted by ROLLBACK.
 ```
 
 ## Why?
@@ -64,7 +66,8 @@ They are interchangeable.
 ### Requirements
 
 - Ruby >= 3.1
-- Rails >= 6.1
+- ActiveRecord >= 6.1 (verified against Rails 8.x; 6.1 / 7.x should
+  work but aren't covered by CI yet)
 - PostgreSQL (any version supported by your Rails app)
 
 ## Usage
@@ -94,7 +97,8 @@ bundle exec bnd        "User.active" --analyze --sql
 | `--help` / `-h`       | Show help                                           | —           |
 
 The `NO_COLOR` environment variable also disables color, per
-[no-color.org](https://no-color.org).
+[no-color.org](https://no-color.org). `--buffers` without `--analyze`
+emits a stderr warning and is otherwise ignored.
 
 ### Output formats
 
@@ -118,18 +122,45 @@ Inline warnings flag the most common issues:
 
 ## Safety
 
-When `--analyze` is set, Benedictus does two things:
+When `--analyze` is set, Benedictus applies three layers of defense:
 
-1. **Static check.** Refuses to run if the resolved SQL doesn't start
-   with `SELECT` (case-insensitive, after stripping leading whitespace
-   and SQL comments). Data-modifying CTEs are also rejected.
-2. **Rolled-back transaction.** Wraps the EXPLAIN ANALYZE in
+1. **Tokenizing static check.** The SQL is normalized — string
+   literals (single-quoted *and* dollar-quoted), line comments, and
+   nested block comments are stripped before any keyword scan. The
+   first remaining keyword must be `SELECT` (or `WITH` with no
+   data-modifying CTE).
+2. **Multi-statement rejection.** SQL containing `;` outside string
+   literals is rejected, so a `RawSqlAdapter` returning
+   `"SELECT 1; DELETE FROM users"` is refused.
+3. **AR-class rollback.** The EXPLAIN ANALYZE runs inside
    `relation.klass.transaction(requires_new: true) { …; raise
-   ActiveRecord::Rollback }` so the database is untouched on success
-   *and* failure.
+   ActiveRecord::Rollback }`. The class is verified to be
+   `<= ActiveRecord::Base`, so an arbitrary duck-typed
+   `transaction(...)` cannot silently disable the rollback.
 
-You can safely `--analyze` any read query without fear of mutating your
-database.
+`RawSqlAdapter` (the fallback wrapper for any object that just
+responds to `.to_sql`) is **rejected outright under `--analyze`** —
+pass an actual `ActiveRecord::Relation` if you want to analyze.
+
+### Caveats
+
+`EXPLAIN ANALYZE` *physically executes the query plan* in order to
+measure runtime. The transaction wrapping reverts row-level changes,
+but the following kinds of side effects **escape ROLLBACK** and will
+persist:
+
+- Sequence advancement: `setval(...)`, `nextval(...)`
+- Advisory locks: `pg_advisory_lock(...)`, including session-level locks
+- Notifications: `pg_notify(...)`, `LISTEN`/`NOTIFY`
+- Cross-database writes via `dblink(...)`, `postgres_fdw`, foreign data wrappers
+- Large-object operations: `lo_create`, `lo_unlink`, `lo_put`
+- `COPY ... TO PROGRAM` (executes shell commands on the server)
+- `SECURITY DEFINER` UDFs whose body performs the above
+
+If your scope or query object passes a value through one of these
+functions, `--analyze` will run it for real and there is no rolling it
+back. **Use `--analyze` only on read-only queries** that don't call
+volatile functions.
 
 ## Security note
 

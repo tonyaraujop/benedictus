@@ -34,6 +34,32 @@ RSpec.describe Benedictus::CLI do
     end
   end
 
+  describe ".dispatchable_directly?" do
+    it "treats registered tasks as direct dispatch" do
+      expect(described_class.dispatchable_directly?("explain")).to be(true)
+      expect(described_class.dispatchable_directly?("version")).to be(true)
+      expect(described_class.dispatchable_directly?("help")).to be(true)
+    end
+
+    it "treats Thor-style flags as direct dispatch" do
+      expect(described_class.dispatchable_directly?("--version")).to be(true)
+      expect(described_class.dispatchable_directly?("-v")).to be(true)
+      expect(described_class.dispatchable_directly?("--no-color")).to be(true)
+      expect(described_class.dispatchable_directly?("--analyze")).to be(true)
+    end
+
+    it "wraps Ruby expressions starting with a minus (review fix)" do
+      expect(described_class.dispatchable_directly?("-1.times")).to be(false)
+      expect(described_class.dispatchable_directly?("-User.count")).to be(false)
+      expect(described_class.dispatchable_directly?("-(User.where).count")).to be(false)
+    end
+
+    it "wraps regular expressions" do
+      expect(described_class.dispatchable_directly?("User.active")).to be(false)
+      expect(described_class.dispatchable_directly?("User.where(active: true)")).to be(false)
+    end
+  end
+
   describe "error mapping" do
     it "exits 2 when no Rails app is found" do
       Dir.chdir(Dir.tmpdir) do

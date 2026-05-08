@@ -8,7 +8,7 @@ module Benedictus
       end
 
       def apply(_node)
-        []
+        raise NotImplementedError, "#{self.class}#apply must return an Array<Warning>"
       end
 
       protected

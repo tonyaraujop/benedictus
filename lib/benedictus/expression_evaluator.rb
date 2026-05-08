@@ -2,7 +2,7 @@
 
 module Benedictus
   class ExpressionEvaluator
-    EVAL_ERRORS = [NameError, NoMethodError, SyntaxError, LoadError, ArgumentError, TypeError].freeze
+    EVAL_ERRORS = [NameError, NoMethodError, SyntaxError, LoadError].freeze
 
     def self.call(expression)
       new(expression).call

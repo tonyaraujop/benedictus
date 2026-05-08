@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "io/console"
 require "pastel"
 
 module Benedictus
@@ -195,7 +194,9 @@ module Benedictus
       def format_rows(value)
         return "?" if value.nil?
 
-        value.to_i.to_s.reverse.scan(/\d{1,3}/).join(",").reverse
+        n = value.to_i
+        digits = n.abs.to_s.reverse.scan(/\d{1,3}/).join(",").reverse
+        n.negative? ? "-#{digits}" : digits
       end
     end
   end

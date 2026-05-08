@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added — initial v1
+## [0.1.0] - 2026-05-08
+
+### Added — initial release
 
 - **CLI** — `benedictus`, `bnd`, `bemdito` executables (Thor-backed).
   Positional Ruby expression dispatched to the `explain` task by
@@ -17,26 +19,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   resolves to an `ActiveRecord::Relation` (with `.call` / `.to_relation`
   / `.to_sql` fallbacks).
 - **Plan parser** — typed in-memory tree of `Plan::Node`s built from
-  Postgres' `EXPLAIN (FORMAT JSON)` envelope, defensive against
-  unknown keys (preserved under `attrs`).
+  Postgres' `EXPLAIN (FORMAT JSON)` envelope. Defensive against unknown
+  or non-array `Plans` keys (preserved under `attrs`); empty-array
+  envelopes raise a clear `DatabaseError`.
 - **Tree renderer** — colored, indented box-drawing output with
   inline warnings, severity-aware coloring (critical red, warning
   yellow, info cyan, Index Scan / Index Only Scan green), Pastel
-  with NO_COLOR/TTY honoring.
+  with NO_COLOR/TTY honoring. `format_rows` preserves negative signs
+  and truncates floats.
 - **JSON renderer** — pretty-printed Postgres plan, paste-ready for
   explain.dalibo.com.
 - **Raw renderer** — verbatim text-format EXPLAIN.
 - **Heuristics** — four annotations: Seq Scan on large tables, row
-  estimate drift (suggests ANALYZE), external sort, Nested Loop
-  blowup. Each carries a stable code, severity, message, and
-  optional suggestion.
-- **Safety** — `--analyze` is gated by a SELECT-only static check
-  (strips leading whitespace and SQL comments before inspecting the
-  first keyword) and runs inside a rolled-back transaction.
+  estimate drift (suggests `ANALYZE`), external sort, Nested Loop
+  blowup. `Heuristics::Base#apply` raises `NotImplementedError` if a
+  subclass forgets to override.
+- **Safety (`--analyze` only)**:
+  - SELECT-only static check that **first normalizes** the SQL —
+    strips single-quoted *and* dollar-quoted strings, line comments,
+    and *nested* block comments — before scanning the first keyword
+    or detecting data-modifying CTEs. Eliminates false positives like
+    `WHERE bio = 'I will DELETE you'` and false negatives that hide
+    DML behind comments.
+  - **Multi-statement rejection**: SQL containing `;` outside string
+    literals is refused. `"SELECT 1; DELETE FROM users"` no longer
+    passes through to the adapter.
+  - **`RawSqlAdapter` rejection under `--analyze`**: only actual
+    `ActiveRecord::Relation` instances are accepted; arbitrary objects
+    responding to `.to_sql` are refused with a clear error.
+  - **Stricter rollback wrapper**: `klass <= ActiveRecord::Base` is
+    enforced. A duck-typed `.transaction` that doesn't actually open a
+    DB transaction can no longer silently disable the rollback.
+  - Footer wording calls out that volatile-function side effects
+    (`setval`, `pg_advisory_lock`, `pg_notify`, `dblink`, …) are NOT
+    reverted by ROLLBACK. README documents the full list.
 - **Error→exit-code mapping** — RailsNotFound (2), Evaluation /
   Unresolvable (3), UnsafeQuery (4), Database (5).
+- **CLI dispatch hardening**: `--analyze` and other Thor flags route
+  to the right command; expressions starting with `-` (e.g.
+  `-1.times`, `-User.count`) are correctly treated as expressions
+  rather than flags.
+- **`--buffers` without `--analyze`**: emits a stderr warning per
+  ERD §5.5 instead of being silently dropped.
 
 ### Configuration
 
 - `BENEDICTUS_RAILS_ENV` overrides `RAILS_ENV` for the CLI invocation.
 - `NO_COLOR` and `--no-color` both disable color.
+
+### Known limitations (deferred)
+
+- Terminal-width-aware truncation for very wide rows (PRD §11 Q3) is
+  not implemented; deep/wide trees may wrap awkwardly on narrow
+  terminals.
+- The four heuristics are the v1 set; more (N+1 detection, index
+  suggestions backed by schema introspection, plan diffing) are
+  marked post-v1 in PRD §9.
+- Only Rails 8.x is exercised by CI; 6.1 / 7.x compatibility is
+  asserted by API surface but not by automated tests.

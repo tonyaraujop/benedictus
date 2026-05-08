@@ -2,7 +2,9 @@
 
 module Benedictus
   class Runner
-    ANALYZE_FOOTER = "Executed inside rolled-back transaction."
+    ANALYZE_FOOTER = "Executed inside rolled-back transaction. " \
+                     "Note: side effects of volatile Postgres functions " \
+                     "(setval, pg_advisory_lock, pg_notify, dblink, …) are NOT reverted by ROLLBACK."
 
     def initialize(expression:, options: {}, output: $stdout, error: $stderr, skip_rails_load: false)
       @expression      = expression
@@ -13,6 +15,8 @@ module Benedictus
     end
 
     def call
+      warn_unused_buffers
+
       Benedictus::RailsLoader.load! unless @skip_rails_load
 
       value    = Benedictus::ExpressionEvaluator.call(@expression)
@@ -105,6 +109,12 @@ module Benedictus
       return ANALYZE_FOOTER if @options[:analyze]
 
       nil
+    end
+
+    def warn_unused_buffers
+      return unless @options[:buffers] && !@options[:analyze]
+
+      @error.puts("benedictus: --buffers is ignored without --analyze")
     end
   end
 end

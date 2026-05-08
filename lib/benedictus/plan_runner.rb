@@ -15,6 +15,8 @@ module Benedictus
     end
 
     def call
+      reject_raw_sql_adapter_under_analyze!
+
       sql = @relation.to_sql
       Benedictus::SafetyGuard.assert_select!(sql) if @analyze
 
@@ -32,6 +34,15 @@ module Benedictus
     end
 
     private
+
+    def reject_raw_sql_adapter_under_analyze!
+      return unless @analyze
+      return unless defined?(Benedictus::RelationResolver::RawSqlAdapter)
+      return unless @relation.is_a?(Benedictus::RelationResolver::RawSqlAdapter)
+
+      raise Benedictus::UnsafeQueryError,
+            "--analyze cannot be used with raw SQL strings; pass an ActiveRecord::Relation."
+    end
 
     def options_string
       opts = []

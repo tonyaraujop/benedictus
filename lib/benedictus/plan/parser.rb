@@ -6,6 +6,11 @@ module Benedictus
       class << self
         def parse(json)
           data = json.is_a?(String) ? JSON.parse(json) : json
+
+          if data.is_a?(Array) && data.empty?
+            raise Benedictus::DatabaseError, "EXPLAIN returned an empty result"
+          end
+
           envelope = data.is_a?(Array) ? data.first : data
 
           unless envelope.is_a?(Hash) && envelope["Plan"].is_a?(Hash)
@@ -27,7 +32,8 @@ module Benedictus
         private
 
         def build_node(raw)
-          children = (raw["Plans"] || []).map { |child| build_node(child) }
+          plans = raw["Plans"]
+          children = plans.is_a?(Array) ? plans.map { |child| build_node(child) } : []
           Node.new(raw, children: children)
         end
       end

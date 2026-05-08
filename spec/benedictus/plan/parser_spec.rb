@@ -111,5 +111,17 @@ RSpec.describe Benedictus::Plan::Parser do
       expect { described_class.parse([{ "Foo" => 1 }]) }
         .to raise_error(Benedictus::DatabaseError, /did not contain.*Plan/)
     end
+
+    it "raises DatabaseError on an empty array envelope (review fix)" do
+      expect { described_class.parse([]) }
+        .to raise_error(Benedictus::DatabaseError, /empty/)
+    end
+
+    it "treats an unexpected non-array Plans value as no children (R2 defensiveness)" do
+      raw = fixture_plan("seq_scan_simple")
+      raw.first["Plan"]["Plans"] = "oops not an array"
+      expect { described_class.parse(raw) }.not_to raise_error
+      expect(described_class.parse(raw).root.children).to eq([])
+    end
   end
 end

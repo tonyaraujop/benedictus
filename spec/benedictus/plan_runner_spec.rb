@@ -32,7 +32,7 @@ RSpec.describe Benedictus::PlanRunner do
 
   let(:fake_klass) do
     conn = fake_connection.new(json_plan)
-    klass = Class.new do
+    klass = Class.new(ActiveRecord::Base) do
       define_singleton_method(:connection) { conn }
       define_singleton_method(:transaction) do |**_, &blk|
         blk.call
@@ -55,6 +55,7 @@ RSpec.describe Benedictus::PlanRunner do
 
   before do
     stub_const("ActiveRecord::Rollback", Class.new(StandardError))
+    stub_const("ActiveRecord::Base", Class.new)
   end
 
   describe "#call" do
@@ -81,13 +82,21 @@ RSpec.describe Benedictus::PlanRunner do
     end
 
     it "refuses --analyze on non-SELECT SQL" do
+      bad_relation_class = Class.new(ActiveRecord::Base)
       bad_relation = Class.new do
-        def to_sql = "UPDATE users SET active = false"
-        def klass = Object
+        define_method(:to_sql) { "UPDATE users SET active = false" }
+        define_method(:klass)  { bad_relation_class }
       end.new
 
       expect { described_class.call(relation: bad_relation, analyze: true) }
         .to raise_error(Benedictus::UnsafeQueryError)
+    end
+
+    it "refuses --analyze on a RawSqlAdapter (security review C-2)" do
+      adapter = Benedictus::RelationResolver::RawSqlAdapter.new("SELECT 1")
+
+      expect { described_class.call(relation: adapter, analyze: true) }
+        .to raise_error(Benedictus::UnsafeQueryError, /raw SQL/)
     end
 
     it "builds the right options string for --analyze --buffers --verbose" do
