@@ -34,7 +34,5 @@ Gem::Specification.new do |spec|
   spec.executables = %w[benedictus bnd bemdito]
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "anbt-sql-formatter", "~> 0.1"
-  spec.add_dependency "pastel", "~> 0.8"
   spec.add_dependency "thor", "~> 1.0"
 end

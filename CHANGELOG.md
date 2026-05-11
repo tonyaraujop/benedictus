@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Dropped `pastel` and `anbt-sql-formatter` runtime dependencies.**
+  Both gems are effectively unmaintained. Their roles are now filled by
+  small internal modules:
+  - `Benedictus::Color` — ~50-line ANSI wrapper with the same API
+    surface we used (`red`/`yellow`/`green`/`cyan`/`bold`/`dim`/`italic`
+    plus chained calls like `color.red.bold(text)`) and the same
+    `enabled:` toggle.
+  - `Benedictus::SqlFormatter` — tokenizer-light SQL pretty-printer for
+    `--sql`. Strips string literals, dollar-quoted strings, line
+    comments, and nested block comments before doing any keyword work,
+    so embedded text like `WHERE bio = 'I will DELETE you'` is never
+    mistaken for a clause.
+
+  The only remaining runtime dependency is `thor`. No public CLI flags
+  or output formats changed.
+
 ### Added
 
 - **Fifth heuristic: `ExpensivePerRowScan`** — flags scan nodes whose

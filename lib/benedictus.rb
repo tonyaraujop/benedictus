@@ -4,6 +4,8 @@ require "json"
 
 require_relative "benedictus/version"
 require_relative "benedictus/errors"
+require_relative "benedictus/color"
+require_relative "benedictus/sql_formatter"
 require_relative "benedictus/plan/node"
 require_relative "benedictus/plan/tree"
 require_relative "benedictus/plan/parser"

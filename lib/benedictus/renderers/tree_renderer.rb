@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "pastel"
-
 module Benedictus
   module Renderers
     class TreeRenderer
@@ -17,7 +15,7 @@ module Benedictus
         @sql        = sql
         @footer     = footer
         @output     = output
-        @pastel     = Pastel.new(enabled: color_enabled?(color))
+        @pastel     = Benedictus::Color.new(enabled: color_enabled?(color))
       end
 
       def render

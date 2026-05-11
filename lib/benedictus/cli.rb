@@ -71,8 +71,8 @@ module Benedictus
     private
 
     def handle_error(error)
-      pastel = Pastel.new(enabled: $stderr.tty? && !ENV["NO_COLOR"])
-      $stderr.puts(pastel.red("benedictus: #{error.message}"))
+      color = Benedictus::Color.new(enabled: $stderr.tty? && !ENV["NO_COLOR"])
+      $stderr.puts(color.red("benedictus: #{error.message}"))
       exit error.exit_code
     end
   end

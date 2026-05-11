@@ -105,12 +105,7 @@ module Benedictus
     end
 
     def formatted_sql(sql)
-      require "anbt-sql-formatter/formatter"
-      rule = AnbtSql::Rule.new
-      rule.keyword = AnbtSql::Rule::KEYWORD_UPPER_CASE
-      AnbtSql::Formatter.new(rule).format(sql)
-    rescue StandardError
-      sql
+      Benedictus::SqlFormatter.format(sql)
     end
 
     def footer
