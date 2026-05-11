@@ -41,7 +41,7 @@ RSpec.describe Benedictus::Plan::Tree do
       tree.root.children.first.warnings << "inner-1"
       tree.root.children.last.children.first.warnings << "deep"
 
-      expect(tree.warnings).to eq(["outer", "inner-1", "deep"])
+      expect(tree.warnings).to eq(%w[outer inner-1 deep])
     end
   end
 end

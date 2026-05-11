@@ -3,11 +3,11 @@
 RSpec.describe Benedictus::Heuristics::ExternalSort do
   def sort_node(method:, used: nil, type: nil)
     Benedictus::Plan::Node.new({
-      "Node Type" => "Sort",
-      "Sort Method" => method,
-      "Sort Space Used" => used,
-      "Sort Space Type" => type
-    })
+                                 "Node Type" => "Sort",
+                                 "Sort Method" => method,
+                                 "Sort Space Used" => used,
+                                 "Sort Space Type" => type
+                               })
   end
 
   it "fires on Sort Method including 'external'" do

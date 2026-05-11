@@ -3,10 +3,10 @@
 RSpec.describe Benedictus::Heuristics::NestedLoopBlowup do
   def loop_node(inner_loops: nil)
     inner = Benedictus::Plan::Node.new({
-      "Node Type" => "Index Scan",
-      "Parent Relationship" => "Inner",
-      "Actual Loops" => inner_loops
-    })
+                                         "Node Type" => "Index Scan",
+                                         "Parent Relationship" => "Inner",
+                                         "Actual Loops" => inner_loops
+                                       })
     outer = Benedictus::Plan::Node.new({ "Node Type" => "Seq Scan", "Parent Relationship" => "Outer" })
     Benedictus::Plan::Node.new({ "Node Type" => "Nested Loop" }, children: [outer, inner])
   end

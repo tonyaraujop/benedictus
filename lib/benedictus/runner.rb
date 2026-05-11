@@ -34,19 +34,18 @@ module Benedictus
       @output.puts(output_string)
     end
 
-    private
-
     HEURISTIC_OPTION_KEYS = %i[seq_scan_threshold drift_factor nested_loop_threshold per_row_cost_threshold].freeze
 
+    private
+
     def normalize_options(options)
-      h = options.respond_to?(:to_h) ? options.to_h : Hash[options]
-      h = h.transform_keys { |k| k.to_s.tr("-", "_").to_sym }
+      h = options.to_h.transform_keys { |k| k.to_s.tr("-", "_").to_sym }
       {
-        analyze:  h.fetch(:analyze,  false),
-        buffers:  h.fetch(:buffers,  false),
-        verbose:  h.fetch(:verbose,  false),
-        sql:      h.fetch(:sql,      false),
-        format:   h.fetch(:format,   "tree"),
+        analyze: h.fetch(:analyze,  false),
+        buffers: h.fetch(:buffers,  false),
+        verbose: h.fetch(:verbose,  false),
+        sql: h.fetch(:sql, false),
+        format: h.fetch(:format, "tree"),
         no_color: h.fetch(:no_color, false)
       }.merge(HEURISTIC_OPTION_KEYS.each_with_object({}) { |k, acc| acc[k] = h[k] if h.key?(k) })
     end
@@ -85,10 +84,10 @@ module Benedictus
     def run_plan(relation, format:)
       Benedictus::PlanRunner.call(
         relation: relation,
-        analyze:  @options[:analyze],
-        buffers:  @options[:buffers],
-        verbose:  @options[:verbose],
-        format:   format
+        analyze: @options[:analyze],
+        buffers: @options[:buffers],
+        verbose: @options[:verbose],
+        format: format
       )
     end
 

@@ -9,9 +9,7 @@ RSpec.describe Benedictus::PlanRunner do
         @rows = rows
       end
 
-      def rows
-        @rows
-      end
+      attr_reader :rows
     end
   end
 
@@ -49,7 +47,11 @@ RSpec.describe Benedictus::PlanRunner do
     klass = fake_klass
     Class.new do
       define_method(:to_sql) { "SELECT 1" }
-      define_singleton_method(:new_with_klass) { |k| n = new; n.singleton_class.send(:define_method, :klass) { k }; n }
+      define_singleton_method(:new_with_klass) do |k|
+        n = new
+        n.singleton_class.send(:define_method, :klass) { k }
+        n
+      end
     end.new_with_klass(klass)
   end
 
@@ -117,6 +119,7 @@ RSpec.describe Benedictus::PlanRunner do
     it "wraps unexpected errors in DatabaseError" do
       err_klass = Class.new do
         def to_sql = "SELECT 1"
+
         def klass
           c = Class.new
           c.define_singleton_method(:connection) { raise "boom" }

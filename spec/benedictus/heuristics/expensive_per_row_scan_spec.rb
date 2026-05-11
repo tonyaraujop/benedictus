@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
 RSpec.describe Benedictus::Heuristics::ExpensivePerRowScan do
-  def scan(node_type: "Seq Scan", relation_name: "users", startup_cost: 0.0, total_cost: 100.0, plan_rows: 100, children: [])
+  def scan(node_type: "Seq Scan", relation_name: "users", startup_cost: 0.0, total_cost: 100.0, plan_rows: 100,
+           children: [])
     Benedictus::Plan::Node.new({
-      "Node Type"     => node_type,
-      "Relation Name" => relation_name,
-      "Startup Cost"  => startup_cost,
-      "Total Cost"    => total_cost,
-      "Plan Rows"     => plan_rows
-    }, children: children)
+                                 "Node Type" => node_type,
+                                 "Relation Name" => relation_name,
+                                 "Startup Cost" => startup_cost,
+                                 "Total Cost" => total_cost,
+                                 "Plan Rows" => plan_rows
+                               }, children: children)
   end
 
   describe "#apply" do
@@ -29,7 +30,7 @@ RSpec.describe Benedictus::Heuristics::ExpensivePerRowScan do
     end
 
     it "fires on Index Scan / Index Only Scan / Bitmap Heap Scan when per-row cost is high" do
-      %w[Index\ Scan Index\ Only\ Scan Bitmap\ Heap\ Scan].each do |type|
+      ["Index Scan", "Index Only Scan", "Bitmap Heap Scan"].each do |type|
         n = scan(node_type: type, total_cost: 5_000.0, plan_rows: 100)
         expect(described_class.new.apply(n).length).to eq(1)
       end
@@ -42,8 +43,10 @@ RSpec.describe Benedictus::Heuristics::ExpensivePerRowScan do
 
     it "promotes severity to :critical when correlated subplan children are present" do
       subplan_a = Benedictus::Plan::Node.new({
-        "Node Type" => "Aggregate", "Parent Relationship" => "SubPlan", "Subplan Name" => "SubPlan 1"
-      })
+                                               "Node Type" => "Aggregate",
+                                               "Parent Relationship" => "SubPlan",
+                                               "Subplan Name" => "SubPlan 1"
+                                             })
       n = scan(total_cost: 49_318.79, plan_rows: 519, children: [subplan_a])
 
       warning = described_class.new.apply(n).first
@@ -62,7 +65,7 @@ RSpec.describe Benedictus::Heuristics::ExpensivePerRowScan do
     end
 
     it "respects a custom threshold" do
-      n = scan(total_cost: 100.0, plan_rows: 100)  # per-row 1.0
+      n = scan(total_cost: 100.0, plan_rows: 100) # per-row 1.0
 
       expect(described_class.new(threshold: 0.5).apply(n).length).to eq(1)
       expect(described_class.new(threshold: 2.0).apply(n)).to be_empty

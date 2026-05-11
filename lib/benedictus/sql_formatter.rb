@@ -32,7 +32,7 @@ module Benedictus
     # the file text-classifiable (no control bytes).
     PLACEHOLDER_OPEN  = "[[!benedictus-mask:"
     PLACEHOLDER_CLOSE = "!]]"
-    PLACEHOLDER_RE    = /\[\[!benedictus-mask:(\d+)!\]\]/.freeze
+    PLACEHOLDER_RE    = /\[\[!benedictus-mask:(\d+)!\]\]/
 
     class << self
       def format(sql)
@@ -114,9 +114,11 @@ module Benedictus
         j = i + 2
         while j < n && depth.positive?
           if sql[j] == "/" && sql[j + 1] == "*"
-            depth += 1; j += 2
+            depth += 1
+            j += 2
           elsif sql[j] == "*" && sql[j + 1] == "/"
-            depth -= 1; j += 2
+            depth -= 1
+            j += 2
           else
             j += 1
           end
@@ -124,7 +126,7 @@ module Benedictus
         j
       end
 
-      def scan_dollar_quoted(sql, i, n)
+      def scan_dollar_quoted(sql, i, _n)
         m = sql[i..].match(/\A\$([A-Za-z0-9_]*)\$/)
         return i unless m
 

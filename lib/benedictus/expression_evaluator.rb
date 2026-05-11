@@ -15,7 +15,7 @@ module Benedictus
     def call
       raise Benedictus::EvaluationError, "Expression is empty" if @expression.to_s.strip.empty?
 
-      eval(@expression, TOPLEVEL_BINDING, "(benedictus)") # rubocop:disable Security/Eval
+      eval(@expression, TOPLEVEL_BINDING, "(benedictus)")
     rescue *EVAL_ERRORS => e
       raise Benedictus::EvaluationError,
             "Failed to evaluate expression `#{@expression}`: #{e.class}: #{e.message}"

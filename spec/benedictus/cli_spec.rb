@@ -26,7 +26,7 @@ RSpec.describe Benedictus::CLI do
     end
 
     it "prints per-task help with all options" do
-      out = capture_stdout { described_class.start(["help", "explain"]) }
+      out = capture_stdout { described_class.start(%w[help explain]) }
       expect(out).to include("--analyze")
       expect(out).to include("--format")
       expect(out).to include("--sql")

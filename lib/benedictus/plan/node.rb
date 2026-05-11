@@ -15,7 +15,6 @@ module Benedictus
 
       attr_accessor :warnings
 
-      # rubocop:disable Metrics/MethodLength
       def initialize(raw, children: [])
         @raw                = raw
         @node_type          = raw["Node Type"]
@@ -47,7 +46,6 @@ module Benedictus
         @attrs              = raw.reject { |k, _| RECOGNIZED_KEYS.include?(k) || k == "Plans" }
         @warnings           = []
       end
-      # rubocop:enable Metrics/MethodLength
 
       def analyzed?
         !actual_total_time.nil?

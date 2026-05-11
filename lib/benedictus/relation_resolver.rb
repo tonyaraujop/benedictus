@@ -33,7 +33,8 @@ module Benedictus
       return RawSqlAdapter.new(value.to_sql) if value.respond_to?(:to_sql)
 
       raise UnresolvableExpression,
-            "Expression returned a #{value.class}; expected an ActiveRecord::Relation or something responding to .to_sql."
+            "Expression returned a #{value.class}; expected an ActiveRecord::Relation " \
+            "or something responding to .to_sql."
     end
 
     private

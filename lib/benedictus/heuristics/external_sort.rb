@@ -12,7 +12,7 @@ module Benedictus
         return [] unless node.sort_method.to_s.include?("external")
 
         space = if node.sort_space_used
-                  " (#{node.sort_space_used} kB on #{node.sort_space_type || 'disk'})"
+                  " (#{node.sort_space_used} kB on #{node.sort_space_type || "disk"})"
                 else
                   ""
                 end

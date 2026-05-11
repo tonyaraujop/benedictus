@@ -7,9 +7,7 @@ module Benedictus
         def parse(json)
           data = json.is_a?(String) ? JSON.parse(json) : json
 
-          if data.is_a?(Array) && data.empty?
-            raise Benedictus::DatabaseError, "EXPLAIN returned an empty result"
-          end
+          raise Benedictus::DatabaseError, "EXPLAIN returned an empty result" if data.is_a?(Array) && data.empty?
 
           envelope = data.is_a?(Array) ? data.first : data
 

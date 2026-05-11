@@ -3,14 +3,14 @@
 module Benedictus
   class Color
     CODES = {
-      bold:   1,
-      dim:    2,
+      bold: 1,
+      dim: 2,
       italic: 3,
-      red:    31,
-      green:  32,
+      red: 31,
+      green: 32,
       yellow: 33,
-      blue:   34,
-      cyan:   36
+      blue: 34,
+      cyan: 36
     }.freeze
 
     def initialize(enabled: true)
@@ -29,7 +29,7 @@ module Benedictus
       return Decorator.new(@enabled, styles) if text.nil?
       return text unless @enabled
 
-      "\e[#{styles.map { |s| CODES.fetch(s) }.join(';')}m#{text}\e[0m"
+      "\e[#{styles.map { |s| CODES.fetch(s) }.join(";")}m#{text}\e[0m"
     end
 
     class Decorator

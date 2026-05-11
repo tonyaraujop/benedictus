@@ -48,6 +48,7 @@ RSpec.describe Benedictus::RelationResolver do
       def infinite.call
         self
       end
+
       def infinite.respond_to?(name, *)
         name == :call
       end

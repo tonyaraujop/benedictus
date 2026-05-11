@@ -24,7 +24,7 @@ module Benedictus
 
       def apply(node)
         return [] unless SCAN_TYPES.include?(node.node_type)
-        return [] unless node.plan_rows && node.plan_rows.positive?
+        return [] unless node.plan_rows&.positive?
         return [] unless node.total_cost && node.startup_cost
 
         per_row = (node.total_cost - node.startup_cost) / node.plan_rows.to_f
@@ -45,13 +45,13 @@ module Benedictus
       private
 
       def subplan_children(node)
-        node.children.select { |c| c.parent_relationship == "SubPlan" || c.parent_relationship == "InitPlan" }
+        node.children.select { |c| %w[SubPlan InitPlan].include?(c.parent_relationship) }
       end
 
       def build_message(node, per_row, subplans)
         target = node.relation_name || "unknown"
-        base = "#{node.node_type} on #{target} costs #{format('%.2f', per_row)} per row over #{node.plan_rows} rows " \
-               "(total #{format('%.2f', node.total_cost - node.startup_cost)})."
+        base = "#{node.node_type} on #{target} costs #{format("%.2f", per_row)} per row over #{node.plan_rows} rows " \
+               "(total #{format("%.2f", node.total_cost - node.startup_cost)})."
         return base if subplans.empty?
 
         names = subplans.filter_map(&:subplan_name).uniq

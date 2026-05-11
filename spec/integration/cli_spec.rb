@@ -8,14 +8,14 @@ RSpec.describe "Benedictus CLI integration", :integration do
 
   def with_pg!
     skip "PostgreSQL not reachable — see spec/support/dummy_app/README.md" unless pg_available?
-    @database_ensured ||= ensure_database
+    @with_pg ||= ensure_database
   end
 
   def pg_env
     {
-      "host"     => ENV.fetch("BENEDICTUS_PG_HOST", "127.0.0.1"),
-      "port"     => ENV.fetch("BENEDICTUS_PG_PORT", "5432").to_i,
-      "user"     => ENV.fetch("BENEDICTUS_PG_USER", "postgres"),
+      "host" => ENV.fetch("BENEDICTUS_PG_HOST", "127.0.0.1"),
+      "port" => ENV.fetch("BENEDICTUS_PG_PORT", "5432").to_i,
+      "user" => ENV.fetch("BENEDICTUS_PG_USER", "postgres"),
       "password" => ENV.fetch("BENEDICTUS_PG_PASSWORD", "postgres")
     }
   end

@@ -3,8 +3,8 @@
 RSpec.describe Benedictus::Heuristics::SeqScanOnLargeTable do
   def node(node_type:, plan_rows: nil, relation_name: nil)
     Benedictus::Plan::Node.new({
-      "Node Type" => node_type, "Plan Rows" => plan_rows, "Relation Name" => relation_name
-    })
+                                 "Node Type" => node_type, "Plan Rows" => plan_rows, "Relation Name" => relation_name
+                               })
   end
 
   it "fires on a Seq Scan with > 10,000 estimated rows" do

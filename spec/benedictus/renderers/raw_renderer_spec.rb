@@ -12,6 +12,6 @@ RSpec.describe Benedictus::Renderers::RawRenderer do
   end
 
   it "accepts a plain array as input" do
-    expect(described_class.new(["a", "b"]).render).to eq("a\nb")
+    expect(described_class.new(%w[a b]).render).to eq("a\nb")
   end
 end

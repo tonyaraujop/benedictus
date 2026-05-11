@@ -3,11 +3,12 @@
 module Benedictus
   module Renderers
     class TreeRenderer
-      BRANCH_LAST   = "└─ "
-      BRANCH_MID    = "├─ "
-      CONTINUE_BAR  = "│  "
-      CONTINUE_GAP  = "   "
-      WARNING_GLYPH = "⚠"
+      BRANCH_LAST    = "└─ "
+      BRANCH_MID     = "├─ "
+      CONTINUE_BAR   = "│  "
+      CONTINUE_GAP   = "   "
+      WARNING_GLYPH  = "⚠"
+      SEVERITY_ORDER = { critical: 0, warning: 1, info: 2, default: 3, good: 4 }.freeze
 
       def initialize(tree, expression: nil, color: nil, sql: nil, footer: nil, output: $stdout)
         @tree       = tree
@@ -40,7 +41,7 @@ module Benedictus
 
       def render_header
         lines = []
-        lines << "#{pastel.bold('Query:')} #{expression}" if expression
+        lines << "#{pastel.bold("Query:")} #{expression}" if expression
         lines << header_summary_line
         lines.join("\n")
       end
@@ -57,7 +58,7 @@ module Benedictus
       def render_sql
         return nil unless @sql
 
-        ["#{pastel.bold('SQL:')}", @sql].join("\n")
+        [pastel.bold("SQL:").to_s, @sql].join("\n")
       end
 
       def render_footer
@@ -75,7 +76,7 @@ module Benedictus
 
         lines << "#{prefix}#{branch}#{node_label(node)}"
         decoration_lines(node).each { |line| lines << "#{child_prefix}#{line}" }
-        warning_lines(node).each   { |line| lines << "#{child_prefix}#{line}" }
+        warning_lines(node).each { |line| lines << "#{child_prefix}#{line}" }
 
         last = node.children.length - 1
         node.children.each_with_index do |child, i|
@@ -106,15 +107,13 @@ module Benedictus
         :default
       end
 
-      SEVERITY_ORDER = { critical: 0, warning: 1, info: 2, default: 3, good: 4 }.freeze
-
       def relation_suffix(node)
         case node.node_type
         when "Index Scan", "Index Only Scan", "Bitmap Index Scan"
           parts = []
           parts << "using #{node.index_name}" if node.index_name
           parts << "on #{node.target}" if node.target
-          parts.empty? ? "" : " #{parts.join(' ')}"
+          parts.empty? ? "" : " #{parts.join(" ")}"
         when "Seq Scan", "Bitmap Heap Scan"
           node.target ? " on #{node.target}" : ""
         else
@@ -128,7 +127,7 @@ module Benedictus
         parts << "actual=#{format_ms(node.actual_total_time)}" if node.actual_total_time
         parts << "rows=#{format_rows(node.actual_rows || node.plan_rows)}"
         parts << "loops=#{format_rows(node.actual_loops)}" if node.actual_loops && node.actual_loops > 1
-        pastel.dim("(#{parts.join('  ')})")
+        pastel.dim("(#{parts.join("  ")})")
       end
 
       def decoration_lines(node)
@@ -138,12 +137,8 @@ module Benedictus
         decorations << "Recheck Cond: #{node.recheck_cond}" if node.recheck_cond
         decorations << "Join Filter: #{node.join_filter}" if node.join_filter
         decorations << "Filter: #{node.filter}"           if node.filter
-        if node.sort_key
-          decorations << "Sort Key: #{Array(node.sort_key).join(', ')}"
-        end
-        if node.sort_method
-          decorations << "Sort Method: #{node.sort_method}#{sort_space(node)}"
-        end
+        decorations << "Sort Key: #{Array(node.sort_key).join(", ")}" if node.sort_key
+        decorations << "Sort Method: #{node.sort_method}#{sort_space(node)}" if node.sort_method
         decorations.map { |d| pastel.dim(d) }
       end
 

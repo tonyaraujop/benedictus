@@ -3,11 +3,11 @@
 RSpec.describe Benedictus::Heuristics::RowEstimateDrift do
   def node(plan_rows:, actual_rows:, relation_name: "users")
     Benedictus::Plan::Node.new({
-      "Node Type" => "Seq Scan",
-      "Plan Rows" => plan_rows,
-      "Actual Rows" => actual_rows,
-      "Relation Name" => relation_name
-    })
+                                 "Node Type" => "Seq Scan",
+                                 "Plan Rows" => plan_rows,
+                                 "Actual Rows" => actual_rows,
+                                 "Relation Name" => relation_name
+                               })
   end
 
   it "fires when actual is >10x the estimate" do
@@ -43,8 +43,8 @@ RSpec.describe Benedictus::Heuristics::RowEstimateDrift do
 
   it "omits the suggestion when the node has no relation_name" do
     n = Benedictus::Plan::Node.new({
-      "Node Type" => "Seq Scan", "Plan Rows" => 100, "Actual Rows" => 5000
-    })
+                                     "Node Type" => "Seq Scan", "Plan Rows" => 100, "Actual Rows" => 5000
+                                   })
     warnings = described_class.apply(n)
     expect(warnings.first.suggestion).to be_nil
   end

@@ -8,7 +8,7 @@ RSpec.describe Benedictus::RailsLoader do
     it "raises RailsNotFoundError when no config/environment.rb is found" do
       Dir.mktmpdir do |dir|
         expect { described_class.new(start_dir: dir).load! }
-          .to raise_error(Benedictus::RailsNotFoundError, /config\/environment\.rb/)
+          .to raise_error(Benedictus::RailsNotFoundError, %r{config/environment\.rb})
       end
     end
 
@@ -42,14 +42,14 @@ RSpec.describe Benedictus::RailsLoader do
         FileUtils.mkdir_p(File.join(dir, "config"))
         File.write(File.join(dir, "config", "environment.rb"), "# noop")
 
-        original_env = ENV["RAILS_ENV"]
-        original_ben = ENV["BENEDICTUS_RAILS_ENV"]
+        original_env = ENV.fetch("RAILS_ENV", nil)
+        original_ben = ENV.fetch("BENEDICTUS_RAILS_ENV", nil)
         ENV["RAILS_ENV"] = nil
         ENV["BENEDICTUS_RAILS_ENV"] = "test"
 
         described_class.new(start_dir: dir).load!
 
-        expect(ENV["RAILS_ENV"]).to eq("test")
+        expect(ENV.fetch("RAILS_ENV", nil)).to eq("test")
       ensure
         ENV["RAILS_ENV"] = original_env
         ENV["BENEDICTUS_RAILS_ENV"] = original_ben

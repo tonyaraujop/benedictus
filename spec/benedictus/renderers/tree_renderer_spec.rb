@@ -50,8 +50,10 @@ RSpec.describe Benedictus::Renderers::TreeRenderer do
   describe "warnings" do
     it "renders warnings under the affected node with ⚠ glyph" do
       tree = Benedictus::Plan::Parser.parse(fixture_plan("seq_scan_simple"))
-      tree.root.warnings << Struct.new(:severity, :code, :message, :suggestion)
-        .new(:critical, :seq_scan, "Sequential scan on a large table", "Add an index on `active`")
+      warning_struct = Struct.new(:severity, :code, :message, :suggestion)
+      tree.root.warnings << warning_struct.new(
+        :critical, :seq_scan, "Sequential scan on a large table", "Add an index on `active`"
+      )
 
       out = described_class.new(tree, color: false).render
 
@@ -63,7 +65,7 @@ RSpec.describe Benedictus::Renderers::TreeRenderer do
   describe "color handling" do
     it "honors NO_COLOR when set" do
       tree = Benedictus::Plan::Parser.parse(fixture_plan("seq_scan_simple"))
-      original = ENV["NO_COLOR"]
+      original = ENV.fetch("NO_COLOR", nil)
       ENV["NO_COLOR"] = "1"
 
       out = described_class.new(tree, color: true).render
@@ -75,7 +77,7 @@ RSpec.describe Benedictus::Renderers::TreeRenderer do
 
     it "emits ANSI escapes when color is enabled and NO_COLOR is unset" do
       tree = Benedictus::Plan::Parser.parse(fixture_plan("seq_scan_simple"))
-      original = ENV["NO_COLOR"]
+      original = ENV.fetch("NO_COLOR", nil)
       ENV["NO_COLOR"] = nil
 
       out = described_class.new(tree, color: true).render
@@ -87,7 +89,7 @@ RSpec.describe Benedictus::Renderers::TreeRenderer do
 
     it "auto-detects color off when stdout is not a TTY" do
       tree = Benedictus::Plan::Parser.parse(fixture_plan("seq_scan_simple"))
-      original = ENV["NO_COLOR"]
+      original = ENV.fetch("NO_COLOR", nil)
       ENV["NO_COLOR"] = nil
 
       io  = StringIO.new

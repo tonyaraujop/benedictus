@@ -1,0 +1,80 @@
+AllCops:
+  TargetRubyVersion: 3.1
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "spec/support/dummy_app/**/*"
+    - "vendor/**/*"
+    - "tmp/**/*"
+    - "Gemfile.lock"
+
+# Gems often skip top-level doc comments on every class — the README and
+# inline notes are the doc surface.
+Style/Documentation:
+  Enabled: false
+
+Layout/LineLength:
+  Max: 120
+
+# Heuristic apply methods and SQL tokenizers are naturally a bit long;
+# splitting them hurts readability more than it helps.
+Metrics/MethodLength:
+  Max: 35
+
+Metrics/AbcSize:
+  Max: 45
+
+Metrics/ClassLength:
+  Max: 200
+
+Metrics/ModuleLength:
+  Max: 200
+
+Metrics/CyclomaticComplexity:
+  Max: 10
+
+Metrics/PerceivedComplexity:
+  Max: 11
+
+Metrics/ParameterLists:
+  Max: 7
+
+# Plan::Node#initialize is intentionally a wide field-extraction from
+# the Postgres JSON envelope; the parser is the only writer.
+# ExpressionEvaluator#call uses eval by design (documented in README).
+Security/Eval:
+  Exclude:
+    - "lib/benedictus/expression_evaluator.rb"
+
+Metrics/BlockLength:
+  Exclude:
+    - "spec/**/*"
+    - "*.gemspec"
+    - "Rakefile"
+
+# Single-letter index/length names are idiomatic in the SQL tokenizers
+# (sql_formatter, safety_guard). Allowing them is clearer than the
+# rubocop-suggested rename to `idx` / `len`.
+Naming/MethodParameterName:
+  MinNameLength: 1
+
+# spec/integration/cli_spec.rb uses constants inside an RSpec describe block
+# to share paths between examples — standard RSpec idiom.
+Lint/ConstantDefinitionInBlock:
+  Exclude:
+    - "spec/**/*"
+
+# Existing code uses double quotes consistently.
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/StringLiteralsInInterpolation:
+  EnforcedStyle: double_quotes
+
+# Trailing commas in multi-line literals get noisy in this codebase;
+# default off matches the existing style.
+Style/TrailingCommaInArrayLiteral:
+  EnforcedStyleForMultiline: no_comma
+
+Style/TrailingCommaInHashLiteral:
+  EnforcedStyleForMultiline: no_comma

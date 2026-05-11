@@ -72,7 +72,7 @@ module Benedictus
 
     def handle_error(error)
       color = Benedictus::Color.new(enabled: $stderr.tty? && !ENV["NO_COLOR"])
-      $stderr.puts(color.red("benedictus: #{error.message}"))
+      warn(color.red("benedictus: #{error.message}"))
       exit error.exit_code
     end
   end

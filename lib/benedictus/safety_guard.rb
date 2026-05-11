@@ -15,7 +15,7 @@ module Benedictus
       return if keyword.casecmp("WITH").zero? && contains_no_data_modifying_cte?(normalized)
 
       raise Benedictus::UnsafeQueryError,
-            "--analyze can only be used with SELECT queries (got: #{keyword.empty? ? '?' : keyword}...)"
+            "--analyze can only be used with SELECT queries (got: #{keyword.empty? ? "?" : keyword}...)"
     end
 
     def self.with_rollback(klass)
@@ -61,7 +61,7 @@ module Benedictus
           i = skip_dollar_quoted(sql, i, tag)
           result << " "
         elsif c == "-" && nxt == "-"
-          i = (sql.index("\n", i + 2) || n)
+          i = sql.index("\n", i + 2) || n
           result << " "
         elsif c == "/" && nxt == "*"
           i = skip_nested_block_comment(sql, i)

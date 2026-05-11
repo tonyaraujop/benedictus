@@ -70,7 +70,7 @@ RSpec.describe Benedictus::SqlFormatter do
     end
 
     it "handles dollar-quoted strings" do
-      out = described_class.format(%{SELECT $$weird 'string' with FROM in it$$ FROM t})
+      out = described_class.format(%(SELECT $$weird 'string' with FROM in it$$ FROM t))
       expect(out).to include("$$weird 'string' with FROM in it$$")
       expect(out.scan(/^FROM$/).count).to eq(1)
     end
