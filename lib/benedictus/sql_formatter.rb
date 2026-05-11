@@ -27,9 +27,12 @@ module Benedictus
       DISTINCT ALL ANY EXISTS INTERVAL
     ].freeze
 
-    PLACEHOLDER_OPEN  = ""
-    PLACEHOLDER_CLOSE = ""
-    PLACEHOLDER_RE    = /(\d+)/.freeze
+    # ASCII placeholder delimiters chosen so they cannot appear in
+    # well-formed SQL or in keyword names. Using printable ASCII keeps
+    # the file text-classifiable (no control bytes).
+    PLACEHOLDER_OPEN  = "[[!benedictus-mask:"
+    PLACEHOLDER_CLOSE = "!]]"
+    PLACEHOLDER_RE    = /\[\[!benedictus-mask:(\d+)!\]\]/.freeze
 
     class << self
       def format(sql)

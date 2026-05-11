@@ -201,7 +201,7 @@ development environment.** Do not pass untrusted input.
 ## Development
 
 ```sh
-git clone https://github.com/tonnyaraujo/benedictus
+git clone https://github.com/tonyaraujop/benedictus
 cd benedictus
 bundle install
 bundle exec rspec spec/benedictus              # unit tests, no DB required
