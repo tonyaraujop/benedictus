@@ -36,8 +36,8 @@ There is no daemon, no persistent state, no IPC. Each invocation boots Rails, do
 - **Target Rails**: >= 6.1 (multi-DB support landed there).
 - **Database**: PostgreSQL (any version supported by the targeted Rails versions).
 - **CLI framework**: [Thor](https://github.com/rails/thor) — idiomatic in Rails ecosystem, handles option parsing and help generation.
-- **Color output**: [Pastel](https://github.com/piotrmurach/pastel) — no monkey-patching, respects `NO_COLOR`, easy to disable for tests.
-- **SQL formatting** (for `--sql`): [`anbt-sql-formatter`](https://rubygems.org/gems/anbt-sql-formatter). Pure Ruby, lightweight. `pg_query` is a heavier alternative — defer.
+- **Color output**: `Benedictus::Color` — small internal ANSI wrapper (no external dep). Respects `NO_COLOR`, easy to disable for tests. Replaced the unmaintained `pastel` gem.
+- **SQL formatting** (for `--sql`): `Benedictus::SqlFormatter` — internal tokenizer-light formatter (no external dep). Replaced the unmaintained `anbt-sql-formatter` gem.
 
 Runtime dependencies must stay minimal. No `activesupport`, no `rails`, no DB drivers in the gemspec — those come from the host application.
 
@@ -223,7 +223,7 @@ Each heuristic is a class inheriting from `Heuristics::Base`, implementing `appl
 
 Three renderers, selected by `--format`:
 
-- **`TreeRenderer`** — the showcase output. Uses Pastel for color, box-drawing chars (`├─`, `│`, `└─`), and stacks warnings under each node. Detects terminal width via `IO.console.winsize` and trims long fields. Disables color when `--no-color`, `NO_COLOR`, or `!STDOUT.tty?`.
+- **`TreeRenderer`** — the showcase output. Uses `Benedictus::Color` for ANSI styling, box-drawing chars (`├─`, `│`, `└─`), and stacks warnings under each node. Detects terminal width via `IO.console.winsize` and trims long fields. Disables color when `--no-color`, `NO_COLOR`, or `!STDOUT.tty?`.
 - **`JsonRenderer`** — pretty-prints the raw Postgres JSON via `JSON.pretty_generate`.
 - **`RawRenderer`** — re-runs EXPLAIN with `FORMAT TEXT` and prints verbatim. (Yes, this is a second EXPLAIN call; that's acceptable.)
 
@@ -299,8 +299,6 @@ spec.executables    = %w[benedictus bnd bemdito]
 spec.required_ruby_version = ">= 3.1"
 
 spec.add_dependency "thor",   "~> 1.0"
-spec.add_dependency "pastel", "~> 0.8"
-spec.add_dependency "anbt-sql-formatter", "~> 0.1"
 
 spec.add_development_dependency "rspec",   "~> 3.13"
 spec.add_development_dependency "rails",   ">= 6.1"
@@ -322,7 +320,7 @@ Suggested order for the first build pass. Each step is independently testable.
 1. **Skeleton** — `bundle gem benedictus`. Configure gemspec, dependencies, and the three executables under `exe/`. Verify `bundle exec benedictus --version` prints the version.
 2. **Plan parser** — implement `Plan::Parser`, `Plan::Node`, `Plan::Tree` against fixtures of canned Postgres JSON. No DB or Rails involved yet — pure data transformation. Full unit coverage.
 3. **Tree renderer (plain)** — render the parsed tree as monochrome plain text. Snapshot tests against fixtures.
-4. **Tree renderer (styled)** — layer Pastel and box-drawing chars. Honor `--no-color`, `NO_COLOR`, and TTY detection.
+4. **Tree renderer (styled)** — layer ANSI styling (`Benedictus::Color`) and box-drawing chars. Honor `--no-color`, `NO_COLOR`, and TTY detection.
 5. **Heuristics** — implement the four v1 heuristics, each as its own class with unit tests. Wire `Heuristics::Registry` and integrate into the renderer.
 6. **Rails loader, evaluator, resolver** — get from a string expression to a SQL string end-to-end, using the dummy Rails app under `spec/support/dummy_app/`.
 7. **PlanRunner + SafetyGuard** — actually run EXPLAIN against the dummy DB. Add the SELECT-only check and the rolled-back transaction.
@@ -339,4 +337,4 @@ Suggested order for the first build pass. Each step is independently testable.
 - **Q4** — Some Rails apps boot slowly. Spring-style preloader could help in v2.
 - **R1** — `eval` of arbitrary expressions is unsafe in principle. Acceptable here because the tool is dev-only and the developer wrote the expression themselves. Document loudly.
 - **R2** — PostgreSQL's JSON plan format has changed slightly between major versions. Code defensively against missing keys; never raise on unexpected attributes — fall back to displaying them under `attrs`.
-- **R3** — Pastel's color output may not match every terminal. Always provide a clean monochrome path tested in CI.
+- **R3** — ANSI color output may not match every terminal. Always provide a clean monochrome path tested in CI (`NO_COLOR`, `--no-color`, and non-TTY all force plain text).
