@@ -28,4 +28,7 @@ module Benedictus
   class DatabaseError < Error
     EXIT_CODE = 5
   end
+
+  class UnsupportedDatabaseError < DatabaseError
+  end
 end

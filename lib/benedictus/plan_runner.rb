@@ -20,12 +20,19 @@ module Benedictus
       sql = @relation.to_sql
       Benedictus::SafetyGuard.assert_select!(sql) if @analyze
 
-      explain_sql = "EXPLAIN (#{options_string}) #{sql}"
+      adapter = Benedictus::Adapters::Factory.create(@relation)
+
+      options = {
+        analyze: @analyze,
+        buffers: @buffers,
+        verbose: @verbose,
+        format: @format
+      }
 
       if @analyze
-        Benedictus::SafetyGuard.with_rollback(@relation.klass) { execute(explain_sql) }
+        Benedictus::SafetyGuard.with_rollback(@relation.klass) { adapter.execute_explain(options) }
       else
-        execute(explain_sql)
+        adapter.execute_explain(options)
       end
     rescue StandardError => e
       raise if e.is_a?(Benedictus::Error)
@@ -42,30 +49,6 @@ module Benedictus
 
       raise Benedictus::UnsafeQueryError,
             "--analyze cannot be used with raw SQL strings; pass an ActiveRecord::Relation."
-    end
-
-    def options_string
-      opts = []
-      opts << "ANALYZE" if @analyze
-      opts << "BUFFERS" if @buffers && @analyze
-      opts << "VERBOSE" if @verbose
-      opts << "FORMAT #{@format}"
-      opts.join(", ")
-    end
-
-    def execute(sql)
-      result = @relation.klass.connection.exec_query(sql)
-      return result if @format != "JSON"
-
-      payload = extract_json_payload(result)
-      JSON.parse(payload)
-    end
-
-    def extract_json_payload(result)
-      rows = result.respond_to?(:rows) ? result.rows : result
-      first = Array(rows).first
-      first = first.first if first.is_a?(Array)
-      first
     end
   end
 end

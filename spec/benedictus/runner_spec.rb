@@ -12,6 +12,8 @@ RSpec.describe Benedictus::Runner do
         define_method(:exec_query) do |_sql|
           Struct.new(:rows).new([[plan]])
         end
+
+        define_method(:adapter_name) { "PostgreSQL" }
       end.new
 
       define_singleton_method(:connection) { conn }

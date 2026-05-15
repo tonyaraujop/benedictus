@@ -4,7 +4,7 @@ module Benedictus
   module Plan
     class Parser
       class << self
-        def parse(json)
+        def parse(json, adapter: nil)
           data = json.is_a?(String) ? JSON.parse(json) : json
 
           raise Benedictus::DatabaseError, "EXPLAIN returned an empty result" if data.is_a?(Array) && data.empty?
@@ -16,7 +16,7 @@ module Benedictus
                   "EXPLAIN output did not contain a top-level 'Plan' object"
           end
 
-          root = build_node(envelope["Plan"])
+          root = build_node(envelope["Plan"], adapter: adapter)
 
           Tree.new(
             root,
@@ -29,10 +29,13 @@ module Benedictus
 
         private
 
-        def build_node(raw)
+        def build_node(raw, adapter: nil)
           plans = raw["Plans"]
-          children = plans.is_a?(Array) ? plans.map { |child| build_node(child) } : []
-          Node.new(raw, children: children)
+          children = plans.is_a?(Array) ? plans.map { |child| build_node(child, adapter: adapter) } : []
+
+          normalized_raw = adapter ? adapter.normalize_node(raw) : raw
+
+          Node.new(normalized_raw, children: children)
         end
       end
     end

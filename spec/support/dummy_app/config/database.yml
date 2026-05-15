@@ -1,3 +1,9 @@
+<%
+  # Allow switching adapters via BENEDICTUS_DB_ADAPTER env var
+  adapter = ENV.fetch("BENEDICTUS_DB_ADAPTER", "postgresql")
+%>
+
+<% if adapter == "postgresql" %>
 default: &default
   adapter: postgresql
   encoding: unicode
@@ -14,3 +20,54 @@ development:
 test:
   <<: *default
   database: <%= ENV.fetch("BENEDICTUS_PG_DB", "benedictus_dummy_test") %>
+
+<% elsif adapter == "mysql2" || adapter == "mysql" %>
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  pool: 5
+  host: <%= ENV.fetch("BENEDICTUS_MYSQL_HOST", "127.0.0.1") %>
+  port: <%= ENV.fetch("BENEDICTUS_MYSQL_PORT", 3306) %>
+  username: <%= ENV.fetch("BENEDICTUS_MYSQL_USER", "root") %>
+  password: <%= ENV.fetch("BENEDICTUS_MYSQL_PASSWORD", "") %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_MYSQL_DB", "benedictus_dummy_dev") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_MYSQL_DB", "benedictus_dummy_test") %>
+
+<% elsif adapter == "sqlite3" || adapter == "sqlite" %>
+default: &default
+  adapter: sqlite3
+  pool: 5
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_SQLITE_DB", "db/benedictus_dummy_dev.sqlite3") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_SQLITE_DB", "db/benedictus_dummy_test.sqlite3") %>
+
+<% else %>
+# Unknown adapter, default to PostgreSQL
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: 5
+  host: <%= ENV.fetch("BENEDICTUS_PG_HOST", "127.0.0.1") %>
+  port: <%= ENV.fetch("BENEDICTUS_PG_PORT", 5432) %>
+  username: <%= ENV.fetch("BENEDICTUS_PG_USER", "postgres") %>
+  password: <%= ENV.fetch("BENEDICTUS_PG_PASSWORD", "postgres") %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_PG_DB", "benedictus_dummy_dev") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("BENEDICTUS_PG_DB", "benedictus_dummy_test") %>
+<% end %>
