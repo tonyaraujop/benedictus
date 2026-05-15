@@ -1,0 +1,38 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "10.51"
+    },
+    "table": {
+      "table_name": "users",
+      "access_type": "ref",
+      "possible_keys": [
+        "index_users_on_active"
+      ],
+      "key": "index_users_on_active",
+      "used_key_parts": [
+        "active"
+      ],
+      "key_length": "2",
+      "ref": [
+        "const"
+      ],
+      "rows_examined_per_scan": 100,
+      "rows_produced_per_join": 100,
+      "filtered": "100.00",
+      "cost_info": {
+        "read_cost": "0.51",
+        "eval_cost": "10.00",
+        "prefix_cost": "10.51",
+        "data_read_per_join": "6400"
+      },
+      "used_columns": [
+        "id",
+        "name",
+        "active"
+      ],
+      "attached_condition": "(`users`.`active` = 1)"
+    }
+  }
+}

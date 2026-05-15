@@ -1,0 +1,27 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "155.00"
+    },
+    "table": {
+      "table_name": "users",
+      "access_type": "ALL",
+      "rows_examined_per_scan": 1500,
+      "rows_produced_per_join": 1500,
+      "filtered": "100.00",
+      "cost_info": {
+        "read_cost": "125.00",
+        "eval_cost": "30.00",
+        "prefix_cost": "155.00",
+        "data_read_per_join": "96K"
+      },
+      "used_columns": [
+        "id",
+        "name",
+        "email",
+        "active"
+      ]
+    }
+  }
+}

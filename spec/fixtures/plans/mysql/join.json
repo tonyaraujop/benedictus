@@ -1,0 +1,61 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "310.51"
+    },
+    "nested_loop": [
+      {
+        "table": {
+          "table_name": "orders",
+          "access_type": "ALL",
+          "rows_examined_per_scan": 500,
+          "rows_produced_per_join": 500,
+          "filtered": "100.00",
+          "cost_info": {
+            "read_cost": "50.00",
+            "eval_cost": "50.00",
+            "prefix_cost": "100.00",
+            "data_read_per_join": "32K"
+          },
+          "used_columns": [
+            "id",
+            "user_id",
+            "status"
+          ]
+        }
+      },
+      {
+        "table": {
+          "table_name": "users",
+          "access_type": "eq_ref",
+          "possible_keys": [
+            "PRIMARY"
+          ],
+          "key": "PRIMARY",
+          "used_key_parts": [
+            "id"
+          ],
+          "key_length": "8",
+          "ref": [
+            "orders.user_id"
+          ],
+          "rows_examined_per_scan": 1,
+          "rows_produced_per_join": 500,
+          "filtered": "100.00",
+          "cost_info": {
+            "read_cost": "125.00",
+            "eval_cost": "50.00",
+            "prefix_cost": "310.51",
+            "data_read_per_join": "32K"
+          },
+          "used_columns": [
+            "id",
+            "name",
+            "email"
+          ]
+        }
+      }
+    ]
+  }
+}
