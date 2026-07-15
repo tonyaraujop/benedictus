@@ -78,5 +78,62 @@ RSpec.describe Benedictus::Heuristics::Registry do
         expect(seq_scan.warnings.find { |w| w.code == :expensive_per_row_scan }.severity).to eq(:critical)
       end
     end
+
+    describe "adapter filtering" do
+      it "filters heuristics based on adapter.supported_heuristics" do
+        # Create a mock adapter that only supports SeqScanOnLargeTable
+        adapter = double("adapter",
+                         supported_heuristics: [Benedictus::Heuristics::SeqScanOnLargeTable])
+
+        tree = Benedictus::Plan::Parser.parse(fixture_plan("hash_join"))
+        registry = described_class.new(adapter: adapter)
+        registry.annotate(tree)
+
+        # Only SeqScanOnLargeTable should fire
+        seq_scan = tree.each_node.find { |n| n.node_type == "Seq Scan" }
+        expect(seq_scan.warnings.map(&:code)).to include(:seq_scan_on_large_table)
+        # RowEstimateDrift should NOT fire (filtered out)
+        expect(seq_scan.warnings.map(&:code)).not_to include(:row_estimate_drift)
+      end
+
+      it "uses all heuristics when no adapter provided" do
+        tree = Benedictus::Plan::Parser.parse(fixture_plan("hash_join"))
+        registry = described_class.new
+        registry.annotate(tree)
+
+        seq_scan = tree.each_node.find { |n| n.node_type == "Seq Scan" }
+        # Both should fire with no adapter
+        expect(seq_scan.warnings.map(&:code)).to include(:seq_scan_on_large_table)
+        expect(seq_scan.warnings.map(&:code)).to include(:row_estimate_drift)
+      end
+
+      it "filters to MySQL-compatible heuristics" do
+        adapter = double("adapter",
+                         supported_heuristics: [
+                           Benedictus::Heuristics::SeqScanOnLargeTable,
+                           Benedictus::Heuristics::RowEstimateDrift
+                         ])
+
+        tree = Benedictus::Plan::Parser.parse(fixture_plan("sort_external"))
+        registry = described_class.new(adapter: adapter)
+        registry.annotate(tree)
+
+        sort = tree.each_node.find { |n| n.node_type == "Sort" }
+        # ExternalSort should NOT fire (PostgreSQL-specific)
+        expect(sort.warnings.map(&:code)).not_to include(:external_sort)
+      end
+
+      it "filters to SQLite-compatible heuristics (only SeqScanOnLargeTable)" do
+        adapter = double("adapter",
+                         supported_heuristics: [Benedictus::Heuristics::SeqScanOnLargeTable])
+
+        tree = Benedictus::Plan::Parser.parse(fixture_plan("nested_loop"))
+        registry = described_class.new(adapter: adapter)
+        registry.annotate(tree)
+
+        # NestedLoopBlowup should NOT fire (requires actual_loops)
+        expect(tree.root.warnings.map(&:code)).not_to include(:nested_loop_blowup)
+      end
+    end
   end
 end

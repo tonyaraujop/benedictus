@@ -1,0 +1,1 @@
+2|0|0|SEARCH TABLE users USING INDEX index_users_on_active (active=?)

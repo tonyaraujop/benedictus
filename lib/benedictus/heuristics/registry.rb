@@ -11,8 +11,9 @@ module Benedictus
         ExpensivePerRowScan
       ].freeze
 
-      def initialize(heuristics = nil, config: {})
+      def initialize(heuristics = nil, config: {}, adapter: nil)
         source = heuristics || DEFAULT_HEURISTICS
+        source = filter_by_adapter(source, adapter) if adapter
         @heuristics = source.map { |h| instantiate(h, config) }
       end
 
@@ -25,11 +26,16 @@ module Benedictus
         tree
       end
 
-      def self.annotate(tree, config: {})
-        new(config: config).annotate(tree)
+      def self.annotate(tree, config: {}, adapter: nil)
+        new(config: config, adapter: adapter).annotate(tree)
       end
 
       private
+
+      def filter_by_adapter(heuristics, adapter)
+        supported = adapter.supported_heuristics
+        heuristics.select { |h| supported.include?(h) }
+      end
 
       def instantiate(heuristic, config)
         return heuristic unless heuristic.is_a?(Class)

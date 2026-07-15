@@ -2,9 +2,11 @@
 
 > A query bem-dita.
 
-A Ruby gem that turns the obscure PostgreSQL `EXPLAIN` output into a
+A Ruby gem that turns the obscure `EXPLAIN` output into a
 clear, colored, human-readable tree — for any ActiveRecord scope, query
 object, or expression that resolves to an `ActiveRecord::Relation`.
+
+**Supports PostgreSQL, MySQL, and SQLite.**
 
 ```sh
 bundle exec benedictus "User.active.with_recent_orders" --analyze
@@ -68,7 +70,10 @@ They are interchangeable.
 - Ruby >= 3.1
 - ActiveRecord >= 6.1 (verified against Rails 8.x; 6.1 / 7.x should
   work but aren't covered by CI yet)
-- PostgreSQL (any version supported by your Rails app)
+- One of:
+  - PostgreSQL (any version supported by your Rails app)
+  - MySQL >= 5.7 (JSON EXPLAIN format support)
+  - SQLite >= 3.8 (EXPLAIN QUERY PLAN support)
 
 ## Usage
 
@@ -88,6 +93,7 @@ bundle exec bnd        "User.active" --analyze --sql
 | Flag                  | Description                                         | Default     |
 |-----------------------|-----------------------------------------------------|-------------|
 | `--analyze` / `--analyse` | Run `EXPLAIN ANALYZE` inside a rolled-back transaction | `false` |
+| `--force-analyze`     | Force ANALYZE on MySQL (executes query, cannot rollback) | `false` |
 | `--format FORMAT`     | Output format: `tree`, `json`, or `raw`             | `tree`      |
 | `--sql`               | Print the SQL being analyzed (formatted)            | `false`     |
 | `--buffers`           | Include buffer usage info (requires `--analyze`)    | `false`     |
@@ -150,6 +156,45 @@ bundle exec benedictus "User.active" --per-row-cost-threshold=0.5
 
 Each flag accepts a number; the units match the trigger column above.
 
+## Database-Specific Behavior
+
+Benedictus automatically detects your database adapter and adjusts its behavior accordingly.
+
+### PostgreSQL (Full Support)
+
+All features available:
+- ✅ JSON format with rich metadata (costs, timing, buffers)
+- ✅ `EXPLAIN ANALYZE` with safe transaction rollback
+- ✅ All 5 heuristics
+- ✅ `--buffers` flag (requires `--analyze`)
+
+### MySQL (Partial Support)
+
+MySQL support with limitations:
+- ✅ JSON format with cost estimates
+- ⚠️  `EXPLAIN ANALYZE` **disabled by default** (see Safety section below)
+- ✅ 2 heuristics: SeqScanOnLargeTable, RowEstimateDrift
+- ❌ No `--buffers` support
+- 🔄 Access type mapping: `ALL` → Seq Scan, `ref`/`eq_ref` → Index Scan
+
+**MySQL-specific notes:**
+- Cost model differs from PostgreSQL (read_cost + eval_cost)
+- Nested loops shown as arrays, transformed into tree structure
+- Requires MySQL >= 5.7 for JSON EXPLAIN support
+
+### SQLite (Basic Support)
+
+SQLite support with minimal features:
+- ⚠️  Text-only output (no JSON, no costs)
+- ❌ No `EXPLAIN ANALYZE` support
+- ✅ 1 heuristic: SeqScanOnLargeTable (basic detection only)
+- 🔄 Text parsing: `SCAN TABLE` → Seq Scan, `SEARCH ... USING INDEX` → Index Scan
+
+**SQLite-specific notes:**
+- No cost estimates or timing information
+- Tree structure reconstructed from id/parent relationships
+- All cost/row values reported as 0
+
 ## Safety
 
 When `--analyze` is set, Benedictus applies three layers of defense:
@@ -174,6 +219,8 @@ pass an actual `ActiveRecord::Relation` if you want to analyze.
 
 ### Caveats
 
+#### PostgreSQL
+
 `EXPLAIN ANALYZE` *physically executes the query plan* in order to
 measure runtime. The transaction wrapping reverts row-level changes,
 but the following kinds of side effects **escape ROLLBACK** and will
@@ -191,6 +238,34 @@ If your scope or query object passes a value through one of these
 functions, `--analyze` will run it for real and there is no rolling it
 back. **Use `--analyze` only on read-only queries** that don't call
 volatile functions.
+
+#### MySQL
+
+**CRITICAL:** MySQL's `EXPLAIN ANALYZE` actually executes the query and
+**cannot be rolled back**. All side effects (database writes, external
+API calls, email sends, etc.) **WILL occur**.
+
+For this reason, `--analyze` is **disabled for MySQL by default**. You must
+use `--force-analyze` to enable it:
+
+```sh
+# This will fail with MySQL
+bundle exec benedictus "User.active" --analyze
+
+# This works but prints a prominent warning and waits 3 seconds
+bundle exec benedictus "User.active" --analyze --force-analyze
+```
+
+When using `--force-analyze`, Benedictus prints a prominent warning and
+waits 3 seconds before executing, giving you a chance to cancel (Ctrl+C).
+
+**Version requirement:** MySQL >= 8.0.18 is required for ANALYZE support.
+Earlier versions will be rejected with a clear error message.
+
+#### SQLite
+
+SQLite does not support `EXPLAIN ANALYZE`. The `--analyze` flag is
+ignored when using SQLite.
 
 ## Security note
 

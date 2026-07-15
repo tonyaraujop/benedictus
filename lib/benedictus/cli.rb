@@ -39,6 +39,8 @@ module Benedictus
     DESC
     option :analyze,    type: :boolean, default: false, aliases: ["--analyse"],
                         desc: "Run EXPLAIN ANALYZE inside a rolled-back transaction"
+    option :"force-analyze", type: :boolean, default: false,
+                             desc: "Force ANALYZE on MySQL (executes query, cannot rollback)"
     option :format,     type: :string,  default: "tree", enum: %w[tree json raw],
                         desc: "Output format"
     option :sql,        type: :boolean, default: false,

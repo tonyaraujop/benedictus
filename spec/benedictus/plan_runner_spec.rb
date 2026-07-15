@@ -25,6 +25,10 @@ RSpec.describe Benedictus::PlanRunner do
         @captured_sql = sql
         Struct.new(:rows).new([[@payload]])
       end
+
+      def adapter_name
+        "PostgreSQL"
+      end
     end
   end
 
@@ -84,7 +88,16 @@ RSpec.describe Benedictus::PlanRunner do
     end
 
     it "refuses --analyze on non-SELECT SQL" do
-      bad_relation_class = Class.new(ActiveRecord::Base)
+      bad_connection = Class.new do
+        def adapter_name
+          "PostgreSQL"
+        end
+      end.new
+
+      bad_relation_class = Class.new(ActiveRecord::Base) do
+        define_singleton_method(:connection) { bad_connection }
+      end
+
       bad_relation = Class.new do
         define_method(:to_sql) { "UPDATE users SET active = false" }
         define_method(:klass)  { bad_relation_class }
@@ -128,7 +141,7 @@ RSpec.describe Benedictus::PlanRunner do
       end
 
       expect { described_class.call(relation: err_klass.new) }
-        .to raise_error(Benedictus::DatabaseError, /EXPLAIN failed.*boom/)
+        .to raise_error(Benedictus::DatabaseError, /Could not detect database adapter.*boom/)
     end
   end
 
